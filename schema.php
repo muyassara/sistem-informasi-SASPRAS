@@ -48,7 +48,7 @@ function init_schema($conn) {
         if ($r && (int)mysqli_fetch_assoc($r)['c'] === 0) {
             $hash = mysqli_real_escape_string($conn, password_hash($adminPass, PASSWORD_DEFAULT));
             mysqli_query($conn, "INSERT INTO users (nama, email, username, password, role, status)
-                VALUES ('Administrator', 'admin@localhost', 'admin', '$hash', 'Admin', 'aktif')");
+                VALUES ('Administrator', 'admin@localhost', 'admin', '$hash', 'Administrator', 'aktif')");
         }
     }
 }
