@@ -1,10 +1,11 @@
 <?php
-$host     = "localhost";
-$username = "root";
-$password = "";
-$database = "db_pertaniann";
+$host     = getenv("MYSQLHOST") ?: "localhost";
+$username = getenv("MYSQLUSER") ?: "root";
+$password = getenv("MYSQLPASSWORD") ?: "";
+$database = getenv("MYSQLDATABASE") ?: "db_pertaniann";
+$port     = (int)(getenv("MYSQLPORT") ?: 3306);
 
-$conn = mysqli_connect($host, $username, $password, $database);
+$conn = mysqli_connect($host, $username, $password, $database, $port);
 
 if (!$conn) {
     die("Koneksi Database Gagal: " . mysqli_connect_error());
