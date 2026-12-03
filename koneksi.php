@@ -10,4 +10,7 @@ $conn = mysqli_connect($host, $username, $password, $database, $port);
 if (!$conn) {
     die("Koneksi Database Gagal: " . mysqli_connect_error());
 }
+
+require_once __DIR__ . '/schema.php';
+init_schema($conn);
 ?>
