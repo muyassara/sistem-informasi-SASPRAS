@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tambah Data | Sistem Data Pertanian</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:"Segoe UI",Arial,sans-serif;
+    background:#f5f7f6;
+    color:#1f2937
+}
+
+button,input,select,textarea{
+    font-family:inherit
+}
+
+a{
+    text-decoration:none;
+    color:inherit
+}
+
+.app{
+    display:flex;
+    min-height:100vh
+}
+
+.sidebar{
+    width:215px;
+    min-height:100vh;
+    position:fixed;
+    left:0;
+    top:0;
+    bottom:0;
+    background:#fff;
+    border-right:1px solid #e5e7eb;
+    padding:20px 16px
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 12px;
+    margin-bottom:32px
+}
+
+.brand-icon{
+    width:38px;
+    height:38px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#eaf7ee;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:700;
+    color:#15803d
+}
+
+.brand-text{
+    font-size:15px;
+    font-weight:700;
+    line-height:1.25
+}
+
+.brand-text span{
+    display:block;
+    color:#15803d
+}
+
+.menu-title{
+    font-size:9px;
+    color:#9ca3af;
+    font-weight:600;
+    padding:0 12px;
+    margin:8px 0;
+    text-transform:uppercase;
+    letter-spacing:0.5px
+}
+
+.menu{
+    list-style:none;
+    margin-bottom:25px
+}
+
+.menu li{
+    margin-bottom:4px
+}
+
+.menu a{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:10px 12px;
+    border-radius:8px;
+    color:#4b5563;
+    font-size:12px
+}
+
+.menu a:hover,
+.menu a.active{
+    background:#15803d;
+    color:#fff
+}
+
+.sidebar-line{
+    height:1px;
+    background:#e5e7eb;
+    margin:8px 9px 20px
+}
+
+.main{
+    margin-left:215px;
+    width:calc(100% - 215px);
+    min-height:100vh
+}
+
+.topbar{
+    height:68px;
+    background:#fff;
+    border-bottom:1px solid #e5e7eb;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px
+}
+
+.page-title-top{
+    font-size:13px;
+    font-weight:600;
+    color:#374151
+}
+
+.top-user{
+    display:flex;
+    align-items:center;
+    gap:14px
+}
+
+.notification{
+    border:1px solid #e5e7eb;
+    background:#fff;
+    font-size:12px;
+    font-weight:600;
+    color:#4b5563;
+    padding:6px 10px;
+    border-radius:6px;
+    cursor:pointer
+}
+
+.notification:hover{
+    background:#f9fafb
+}
+
+.user-avatar{
+    width:34px;
+    height:34px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    background:#dcfce7;
+    color:#15803d;
+    font-weight:700;
+    font-size:12px
+}
+
+.user-name{
+    font-size:12px;
+    font-weight:700
+}
+
+.user-role{
+    font-size:9px;
+    color:#9ca3af
+}
+
+.content{
+    width:100%;
+    max-width:none;
+    padding:28px 34px 45px
+}
+
+.breadcrumb{
+    font-size:12px;
+    color:#9ca3af;
+    margin-bottom:10px
+}
+
+.breadcrumb span{
+    color:#15803d;
+    font-weight:600
+}
+
+.page-header{
+    margin-bottom:22px
+}
+
+.page-header h1{
+    font-size:26px;
+    margin-bottom:7px
+}
+
+.page-header p{
+    font-size:13px;
+    color:#6b7280
+}
+
+.card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:11px;
+    margin-bottom:18px;
+    overflow:hidden
+}
+
+.header{
+    padding:18px 24px;
+    border-bottom:1px solid #f0f0f0
+}
+
+.header h2{
+    font-size:16px
+}
+
+.header p{
+    font-size:12px;
+    color:#9ca3af;
+    margin-top:3px
+}
+
+.body{
+    padding:24px
+}
+
+label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:#374151;
+    margin-bottom:7px
+}
+
+.required{
+    color:#dc2626
+}
+
+input,
+select,
+textarea{
+    width:100%;
+    border:1px solid #d1d5db;
+    border-radius:7px;
+    outline:none;
+    background:#fff;
+    font-size:14px;
+    padding:11px 12px;
+    color:#374151
+}
+
+input,
+select{
+    height:44px
+}
+
+select{
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+    padding-right:42px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23374151' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 13px center;
+    background-size:12px 7px;
+} 
+
+textarea{
+    min-height:110px;
+    resize:vertical
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    border-color:#15803d;
+    box-shadow:0 0 0 3px rgba(21,128,61,.07)
+}
+
+.tool-combo{
+    position:relative;
+}
+
+.tool-combo-input{
+    padding-right:42px;
+}
+
+.tool-combo-arrow{
+    position:absolute;
+    right:0;
+    top:0;
+    width:42px;
+    height:44px;
+    border:0;
+    background:transparent;
+    color:transparent;
+    cursor:pointer;
+    z-index:3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.tool-combo-arrow::before{
+    content:"";
+    width:8px;
+    height:8px;
+    border-right:1.6px solid #374151;
+    border-bottom:1.6px solid #374151;
+    transform:rotate(45deg);
+    margin-top:-4px;
+}
+
+.tool-combo-list{
+    display:none;
+    position:absolute;
+    left:0;
+    right:0;
+    top:48px;
+    z-index:50;
+    background:#fff;
+    border:1px solid #d1d5db;
+    border-radius:7px;
+    box-shadow:0 8px 20px rgba(0,0,0,.10);
+    max-height:220px;
+    overflow-y:auto;
+}
+
+.tool-combo.open .tool-combo-list{
+    display:block;
+}
+
+.tool-option{
+    padding:10px 12px;
+    font-size:13px;
+    color:#374151;
+    cursor:pointer;
+}
+
+.tool-option:hover,
+.tool-option.active{
+    background:#f0fdf4;
+    color:#15803d;
+}
+
+.category-box{
+    background:#f8faf9;
+    border:1px solid #e5e7eb;
+    border-radius:9px;
+    padding:16px
+}
+
+.section-title{
+    font-size:15px;
+    font-weight:700;
+    padding-bottom:10px;
+    margin-bottom:15px;
+    border-bottom:1px solid #f0f0f0
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px 24px
+}
+
+.full{
+    grid-column:1/-1
+}
+
+.hint{
+    font-size:11px;
+    color:#9ca3af;
+    margin-top:6px
+}
+
+.upload{
+    border:1.5px dashed #cbd5d1;
+    background:#fafdfb;
+    border-radius:9px;
+    min-height:120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    position:relative;
+    cursor:pointer;
+    padding:20px
+}
+
+.upload:hover{
+    border-color:#15803d;
+    background:#f0fdf4
+}
+
+.upload input{
+    position:absolute;
+    width:100%;
+    height:100%;
+    opacity:0;
+    cursor:pointer
+}
+
+.upload h3{
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:4px;
+    color:#374151
+}
+
+.upload p{
+    font-size:11px;
+    color:#9ca3af
+}
+
+.preview{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+    margin-top:12px
+}
+
+.photo{
+    height:95px;
+    border:1px solid #e5e7eb;
+    border-radius:7px;
+    overflow:hidden;
+    position:relative
+}
+
+.photo img{
+    width:100%;
+    height:100%;
+    object-fit:cover
+}
+
+.remove{
+    position:absolute;
+    right:5px;
+    top:5px;
+    border:0;
+    background:rgba(0,0,0,.65);
+    color:#fff;
+    border-radius:50%;
+    width:22px;
+    height:22px;
+    cursor:pointer;
+    line-height:22px;
+    text-align:center;
+    font-size:14px
+}
+
+.files{
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px
+}
+
+.file{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border:1px solid #e5e7eb;
+    border-radius:7px;
+    padding:10px 12px
+}
+
+.file-name{
+    font-size:12px;
+    font-weight:500
+}
+
+.file-size{
+    font-size:11px;
+    color:#9ca3af;
+    margin-top:2px
+}
+
+.file-remove{
+    border:0;
+    background:#fee2e2;
+    color:#dc2626;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    cursor:pointer;
+    font-weight:bold;
+    line-height:24px;
+    text-align:center
+}
+
+.footer{
+    padding:15px 20px;
+    border-top:1px solid #f0f0f0;
+    background:#fafafa;
+    display:flex;
+    justify-content:flex-end;
+    gap:9px;
+    align-items:center
+}
+
+.status{
+    margin-right:auto;
+    font-size:11px;
+    font-weight:600;
+    color:#15803d
+}
+
+.btn{
+    height:36px;
+    padding:0 16px;
+    border-radius:7px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer
+}
+
+.cancel{
+    background:#fff;
+    border:1px solid #d1d5db;
+    color:#6b7280
+}
+
+.cancel:hover{
+    background:#f9fafb
+}
+
+.save{
+    background:#15803d;
+    border:1px solid #15803d;
+    color:#fff
+}
+
+.save:hover{
+    background:#166534
+}
+
+@media(min-width:1400px){
+    .content{
+        padding-left:40px;
+        padding-right:40px;
+    }
+    .grid{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:20px 24px;
+    }
+}
+
+@media(max-width:1100px){
+    .grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:800px){
+    .grid{
+        grid-template-columns:1fr
+    }
+    .full{
+        grid-column:auto
+    }
+    .preview{
+        grid-template-columns:repeat(3,1fr)
+    }
+}
+
+@media(max-width:700px){
+    .sidebar{
+        width:68px;
+        padding:20px 8px
+    }
+    .brand{
+        justify-content:center;
+        padding:0
+    }
+    .brand-text,
+    .menu-title{
+        display:none
+    }
+    .menu a{
+        justify-content:center
+    }
+    .main{
+        margin-left:68px;
+        width:calc(100% - 68px)
+    }
+    .topbar{
+        padding:0 16px
+    }
+    .page-title-top,
+    .user-info{
+        display:none
+    }
+    .content{
+        width:100%;
+        max-width:none;
+        padding:23px 16px
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">DP</div>
+        <div class="brand-text">
+            SISTEM DATA
+            <span>PERTANIAN</span>
+        </div>
+    </div>
+
+    <div class="menu-title">Menu Utama</div>
+
+    <ul class="menu">
+        <li><a href="dash.html"><span>Dashboard</span></a></li>
+        <li><a href="alsin.html"><span>Alsintan</span></a></li>
+        <li><a href="pembiayaan.html"><span>Pembiayaan</span></a></li>
+        <li><a href="sumber-air.html"><span>Sumber Air</span></a></li>
+        <li><a href="lahan.html"><span>Lahan</span></a></li>
+        <li><a href="semua-data.html"><span>Semua Data</span></a></li>
+    </ul>
+
+    <div class="sidebar-line"></div>
+
+    <div class="menu-title">Menu Lainnya</div>
+
+    <ul class="menu">
+        <li><a href="#"><span>Pengaturan</span></a></li>
+        <li><a href="#"><span>Pengguna</span></a></li>
+        <li><a href="#"><span>Backup Data</span></a></li>
+        <li><a href="login.html"><span>Keluar</span></a></li>
+    </ul>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+
+    <div class="page-title-top">
+        Tambah Data Pertanian
+    </div>
+
+    <div class="top-user">
+        <button class="notification" type="button" onclick="alert('Belum ada notifikasi.')">
+            Notifikasi
+        </button>
+
+        <div class="user-avatar">
+            A
+        </div>
+
+        <div class="user-info">
+            <div class="user-name">
+                Admin
+            </div>
+            <div class="user-role">
+                Administrator
+            </div>
+        </div>
+    </div>
+
+</header>
+
+<section class="content">
+
+<div class="breadcrumb">
+    Dashboard &nbsp;&rsaquo;&nbsp; <span>Tambah Data</span>
+</div>
+
+<div class="page-header">
+    <h1>Tambah Data</h1>
+    <p>Masukkan informasi data pertanian, foto, dan dokumen pendukung.</p>
+</div>
+
+<!-- FORM ACTION MENUJU simpan_data.php -->
+<form id="dataForm" action="simpan_data.php" method="POST" enctype="multipart/form-data">
+
+<!-- KATEGORI -->
+<div class="card">
+    <div class="header">
+        <h2>Kategori Data</h2>
+        <p>Pilih jenis data yang akan dimasukkan.</p>
+    </div>
+
+    <div class="body">
+        <div class="category-box">
+            <label>
+                Kategori Data <span class="required">*</span>
+            </label>
+            <select id="category" name="category" required onchange="changeCategory()">
+                <option value="">-- Pilih Kategori --</option>
+                <option value="alsintan">Alsintan</option>
+                <option value="pembiayaan">Pembiayaan</option>
+                <option value="sumber-air">Sumber Air</option>
+                <option value="lahan">Lahan</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- INFORMASI DATA -->
+<div class="card" id="mainCard" style="display:none">
+    <div class="header">
+        <h2>Informasi Data</h2>
+        <p>Lengkapi informasi utama data.</p>
+    </div>
+
+    <div class="body">
+
+        <!-- ALSINTAN -->
+        <div id="alsintan" style="display:none">
+            <div class="section-title">Informasi Alsintan</div>
+            <div class="grid">
+                <div>
+                    <label>Subkategori <span class="required">*</span></label>
+                    <select id="aSub" name="aSub" onchange="changeToolSubcategory()">
+                        <option value="">Pilih Subkategori</option>
+                        <option value="Pra Panen">Pra Panen</option>
+                        <option value="Pasca Panen">Pasca Panen</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Nama Alat <span class="required">*</span></label>
+                    <div class="tool-combo" id="toolCombo">
+                        <input id="aNama" name="aNama" class="tool-combo-input" autocomplete="off" placeholder="Pilih atau ketik nama alat" onfocus="openToolDropdown()" oninput="filterToolOptions()">
+                        <button type="button" class="tool-combo-arrow" onclick="toggleToolDropdown()" aria-label="Buka pilihan nama alat"></button>
+                        <div id="toolDropdown" class="tool-combo-list"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label>Jenis Alsintan</label>
+                    <input id="aJenis" name="aJenis" placeholder="Contoh: Traktor">
+                </div>
+
+                <div>
+                    <label>Merk / Type</label>
+                    <input id="aMerk" name="aMerk" placeholder="Masukkan merk/type">
+                </div>
+
+                <div>
+                    <label>Jumlah</label>
+                    <input id="aJumlah" name="aJumlah" type="number" min="0" placeholder="0">
+                </div>
+
+                <div>
+                    <label>Kondisi</label>
+                    <select id="aKondisi" name="aKondisi">
+                        <option value="">Pilih Kondisi</option>
+                        <option value="Baik">Baik</option>
+                        <option value="Rusak Ringan">Rusak Ringan</option>
+                        <option value="Rusak Berat">Rusak Berat</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Tahun Pengadaan</label>
+                    <input id="aTahun" name="aTahun" type="number" placeholder="2026">
+                </div>
+
+                <div>
+                    <label>Lokasi (Kecamatan)</label>
+                    <input id="aLokasi" name="aLokasi" placeholder="Kecamatan / wilayah">
+                </div>
+
+                <div>
+                    <label>Desa</label>
+                    <input id="aDesa" name="aDesa" placeholder="Nama desa">
+                </div>
+
+                <div>
+                    <label>Kelompok Tani</label>
+                    <input id="aKelompok" name="aKelompok" placeholder="Nama kelompok tani">
+                </div>
+            </div>
+        </div>
+
+        <!-- PEMBIAYAAN -->
+        <div id="pembiayaan" style="display:none">
+            <div class="section-title">Informasi Pembiayaan</div>
+            <div class="grid">
+                <div>
+                    <label>Jenis Program <span class="required">*</span></label>
+                    <select id="pJenis" name="pJenis">
+                        <option value="">Pilih Program</option>
+                        <option value="AUTP">AUTP</option>
+                        <option value="Pembiayaan Pertanian">Pembiayaan Pertanian</option>
+                        <option value="Program Lainnya">Program Lainnya</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Nama Program <span class="required">*</span></label>
+                    <input id="pNama" name="pNama" placeholder="Nama program">
+                </div>
+
+                <div>
+                    <label>Tahun</label>
+                    <input id="pTahun" name="pTahun" type="number" placeholder="2026">
+                </div>
+
+                <div>
+                    <label>Kabupaten</label>
+                    <input id="pKab" name="pKab" placeholder="Nama kabupaten">
+                </div>
+
+                <div>
+                    <label>Kecamatan</label>
+                    <input id="pKec" name="pKec" placeholder="Nama kecamatan">
+                </div>
+
+                <div>
+                    <label>Desa</label>
+                    <input id="pDesa" name="pDesa" placeholder="Nama desa">
+                </div>
+
+                <div>
+                    <label>Jumlah Penerima</label>
+                    <input id="pPenerima" name="pPenerima" type="number" min="0" placeholder="0">
+                </div>
+
+                <div>
+                    <label>Luas Lahan</label>
+                    <input id="pLuas" name="pLuas" type="number" min="0" step=".01" placeholder="0">
+                    <span class="hint">Satuan: hektare</span>
+                </div>
+
+                <div>
+                    <label>Nilai Pembiayaan</label>
+                    <input id="pNilai" name="pNilai" type="number" min="0" placeholder="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- SUMBER AIR -->
+        <div id="sumberAir" style="display:none">
+            <div class="section-title">Informasi Sumber Air</div>
+            <div class="grid">
+                <div>
+                    <label>Jenis Sumber Air <span class="required">*</span></label>
+                    <select id="sJenis" name="sJenis">
+                        <option value="">Pilih Jenis</option>
+                        <option value="Irigasi Tersier">Irigasi Tersier</option>
+                        <option value="IPOM">IPOM</option>
+                        <option value="IRPIT">IRPIT</option>
+                        <option value="Embung">Embung</option>
+                        <option value="Dam Parit">Dam Parit</option>
+                        <option value="Long Storage">Long Storage</option>
+                        <option value="Sumur Bor">Sumur Bor</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Nama Infrastruktur <span class="required">*</span></label>
+                    <input id="sNama" name="sNama" placeholder="Nama sumber air/infrastruktur">
+                </div>
+
+                <div>
+                    <label>Tahun Pembangunan</label>
+                    <input id="sTahun" name="sTahun" type="number" placeholder="2026">
+                </div>
+
+                <div>
+                    <label>Kabupaten</label>
+                    <input id="sKab" name="sKab" placeholder="Nama kabupaten">
+                </div>
+
+                <div>
+                    <label>Kecamatan</label>
+                    <input id="sKec" name="sKec" placeholder="Nama kecamatan">
+                </div>
+
+                <div>
+                    <label>Desa</label>
+                    <input id="sDesa" name="sDesa" placeholder="Nama desa">
+                </div>
+
+                <div>
+                    <label>Nama Kelompok</label>
+                    <input id="sKelompok" name="sKelompok" placeholder="Nama kelompok">
+                </div>
+
+                <div>
+                    <label>Nama Ketua Kelompok</label>
+                    <input id="sKetua" name="sKetua" placeholder="Nama ketua kelompok">
+                </div>
+
+                <div>
+                    <label>Luas Layanan</label>
+                    <input id="sLuas" name="sLuas" type="number" min="0" step=".01" placeholder="0">
+                    <span class="hint">Satuan: hektare</span>
+                </div>
+
+                <div>
+                    <label>Kondisi</label>
+                    <select id="sKondisi" name="sKondisi">
+                        <option value="">Pilih Kondisi</option>
+                        <option value="Baik">Baik</option>
+                        <option value="Rusak Ringan">Rusak Ringan</option>
+                        <option value="Rusak Berat">Rusak Berat</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Sumber Dana</label>
+                    <input id="sDana" name="sDana" placeholder="Sumber dana">
+                </div>
+            </div>
+        </div>
+
+        <!-- LAHAN -->
+        <div id="lahan" style="display:none">
+            <div class="section-title">Informasi Lahan</div>
+            <div class="grid">
+                <div>
+                    <label>Jenis Data <span class="required">*</span></label>
+                    <select id="lJenis" name="lJenis">
+                        <option value="">Pilih Jenis</option>
+                        <option value="LBS">LBS</option>
+                        <option value="LP2B">LP2B</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Nama Wilayah <span class="required">*</span></label>
+                    <input id="lNama" name="lNama" placeholder="Nama wilayah">
+                </div>
+
+                <div>
+                    <label>Kabupaten</label>
+                    <input id="lKab" name="lKab" placeholder="Nama kabupaten">
+                </div>
+
+                <div>
+                    <label>Kecamatan</label>
+                    <input id="lKec" name="lKec" placeholder="Nama kecamatan">
+                </div>
+
+                <div>
+                    <label>Desa</label>
+                    <input id="lDesa" name="lDesa" placeholder="Nama desa">
+                </div>
+
+                <div>
+                    <label>Luas Lahan</label>
+                    <input id="lLuas" name="lLuas" type="number" min="0" step=".01" placeholder="0">
+                    <span class="hint">Satuan: hektare</span>
+                </div>
+
+                <div>
+                    <label>Tahun</label>
+                    <input id="lTahun" name="lTahun" type="number" placeholder="2026">
+                </div>
+
+                <div>
+                    <label>Status</label>
+                    <select id="lStatus" name="lStatus">
+                        <option value="">Pilih Status</option>
+                        <option value="Aktif">Aktif</option>
+                        <option value="Tidak Aktif">Tidak Aktif</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- KETERANGAN -->
+        <div style="margin-top:20px">
+            <label>Keterangan</label>
+            <textarea id="keterangan" name="keterangan" placeholder="Tambahkan keterangan atau informasi lainnya..."></textarea>
+        </div>
+
+    </div>
+</div>
+
+<!-- FOTO -->
+<div class="card" id="photoCard" style="display:none">
+    <div class="header">
+        <h2>Foto Dokumentasi</h2>
+        <p>Tambahkan foto yang berkaitan dengan data.</p>
+    </div>
+
+    <div class="body">
+        <div class="upload">
+            <input type="file" id="photos" name="photos[]" accept="image/*" multiple onchange="previewPhotos()">
+            <div>
+                <h3>Pilih atau seret foto ke sini</h3>
+                <p>Format yang didukung: JPG, JPEG, PNG, WEBP</p>
+            </div>
+        </div>
+        <div id="preview" class="preview"></div>
+    </div>
+</div>
+
+<!-- DOKUMEN -->
+<div class="card" id="docCard" style="display:none">
+    <div class="header">
+        <h2>Dokumen &amp; Lampiran</h2>
+        <p>Tambahkan dokumen pendukung data.</p>
+    </div>
+
+    <div class="body">
+        <div class="upload">
+            <input type="file" id="docs" name="docs[]" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png" onchange="showDocs()">
+            <div>
+                <h3>Pilih atau seret dokumen ke sini</h3>
+                <p>Format yang didukung: PDF, Word, Excel, PowerPoint, Gambar</p>
+            </div>
+        </div>
+        <div id="files" class="files"></div>
+    </div>
+</div>
+
+<!-- ACTION -->
+<div class="card" id="actionCard" style="display:none">
+    <div class="footer">
+        <span id="status" class="status"></span>
+        <button type="button" class="btn cancel" onclick="cancelForm()">Batal</button>
+        <button class="btn save" type="submit">Simpan Data</button>
+    </div>
+</div>
+
+</form>
+
+</section>
+
+</main>
+
+</div>
+
+<script>
+let photoFiles = [];
+let docFiles = [];
+
+function val(id){
+    const element = document.getElementById(id);
+    if(!element) return "";
+    return element.value.trim();
+}
+
+function changeToolSubcategory(){
+    const namaAlat = document.getElementById("aNama");
+    if(namaAlat) namaAlat.value = "";
+    renderToolOptions("");
+    closeToolDropdown();
+}
+
+const toolOptions = {
+    "Pra Panen": [
+        "Hand Sprayer",
+        "Pompa Air",
+        "Traktor Roda Dua",
+        "Traktor Roda Empat",
+        "Traktor Crawler",
+        "Cultivator"
+    ],
+    "Pasca Panen": [
+        "RWV",
+        "Dryyer",
+        "Combine Harvester",
+        "Power Thersher",
+        "Corn Sheller"
+    ]
+};
+
+function getToolOptions(){
+    const subkategori = val("aSub");
+    return toolOptions[subkategori] || [];
+}
+
+function renderToolOptions(filter = ""){
+    const dropdown = document.getElementById("toolDropdown");
+    if(!dropdown) return;
+
+    const keyword = String(filter || "").toLowerCase().trim();
+    const options = getToolOptions().filter(function(name){
+        return name.toLowerCase().includes(keyword);
+    });
+
+    if(!options.length){
+        dropdown.innerHTML = "";
+        return;
+    }
+
+    dropdown.innerHTML = options.map(function(name){
+        return `
+            <div
+                class="tool-option"
+                onclick="selectToolOption('${escapeHtml(name)}')"
+            >${escapeHtml(name)}</div>
+        `;
+    }).join("");
+}
+
+function openToolDropdown(){
+    renderToolOptions(val("aNama"));
+    document.getElementById("toolCombo").classList.add("open");
+}
+
+function closeToolDropdown(){
+    const combo = document.getElementById("toolCombo");
+    if(combo) combo.classList.remove("open");
+}
+
+function toggleToolDropdown(){
+    const combo = document.getElementById("toolCombo");
+    if(!combo) return;
+
+    if(combo.classList.contains("open")){
+        closeToolDropdown();
+    }else{
+        openToolDropdown();
+        document.getElementById("aNama").focus();
+    }
+}
+
+function filterToolOptions(){
+    renderToolOptions(val("aNama"));
+    document.getElementById("toolCombo").classList.add("open");
+}
+
+function selectToolOption(name){
+    document.getElementById("aNama").value = name;
+    closeToolDropdown();
+}
+
+document.addEventListener("click", function(event){
+    const combo = document.getElementById("toolCombo");
+    if(combo && !combo.contains(event.target)){
+        closeToolDropdown();
+    }
+});
+
+function changeCategory(){
+    const category = val("category");
+    const sections = ["alsintan", "pembiayaan", "sumberAir", "lahan"];
+
+    document.getElementById("mainCard").style.display = category ? "block" : "none";
+    document.getElementById("photoCard").style.display = category ? "block" : "none";
+    document.getElementById("docCard").style.display = category ? "block" : "none";
+    document.getElementById("actionCard").style.display = category ? "block" : "none";
+
+    sections.forEach(function(id){
+        const element = document.getElementById(id);
+        if(element) element.style.display = "none";
+    });
+
+    if(category === "alsintan") document.getElementById("alsintan").style.display = "block";
+    if(category === "pembiayaan") document.getElementById("pembiayaan").style.display = "block";
+    if(category === "sumber-air") document.getElementById("sumberAir").style.display = "block";
+    if(category === "lahan") document.getElementById("lahan").style.display = "block";
+}
+
+function fileToDataURL(file){
+    return new Promise(function(resolve, reject){
+        const reader = new FileReader();
+        reader.onload = function(){ resolve(reader.result); };
+        reader.onerror = function(){ reject(reader.error); };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function previewPhotos(){
+    const input = document.getElementById("photos");
+    photoFiles = Array.from(input.files || []);
+    await renderPhotos();
+}
+
+async function renderPhotos(){
+    const box = document.getElementById("preview");
+    box.innerHTML = "";
+
+    for(let i = 0; i < photoFiles.length; i++){
+        const src = await fileToDataURL(photoFiles[i]);
+        const wrapper = document.createElement("div");
+        wrapper.className = "photo";
+        wrapper.innerHTML = `
+            <img src="${src}" alt="Foto ${i + 1}">
+            <button
+                type="button"
+                class="remove"
+                onclick="removePhoto(${i})"
+            >
+                &times;
+            </button>
+        `;
+        box.appendChild(wrapper);
+    }
+}
+
+function removePhoto(index){
+    photoFiles.splice(index, 1);
+    renderPhotos();
+}
+
+function showDocs(){
+    const input = document.getElementById("docs");
+    docFiles = Array.from(input.files || []);
+    renderDocs();
+}
+
+function renderDocs(){
+    const box = document.getElementById("files");
+    box.innerHTML = "";
+
+    docFiles.forEach(function(file, index){
+        const wrapper = document.createElement("div");
+        wrapper.className = "file";
+        wrapper.innerHTML = `
+            <div>
+                <div class="file-name">
+                    ${escapeHtml(file.name)}
+                </div>
+                <div class="file-size">
+                    ${formatSize(file.size)}
+                </div>
+            </div>
+            <button
+                type="button"
+                class="file-remove"
+                onclick="removeDoc(${index})"
+            >
+                &times;
+            </button>
+        `;
+        box.appendChild(wrapper);
+    });
+}
+
+function removeDoc(index){
+    docFiles.splice(index, 1);
+    renderDocs();
+}
+
+function formatSize(size){
+    if(!size) return "0 Bytes";
+    const units = ["Bytes", "KB", "MB", "GB"];
+    const index = Math.floor(Math.log(size) / Math.log(1024));
+    return (parseFloat((size / Math.pow(1024, index)).toFixed(2)) + " " + units[index]);
+}
+
+function escapeHtml(value){
+    return String(value || "")
+        .replace(/[&<>"']/g, function(char){
+            return {
+                "&":"&amp;",
+                "<":"&lt;",
+                ">":"&gt;",
+                '"':"&quot;",
+                "'":"&#039;"
+            }[char];
+        });
+}
+
+function cancelForm(){
+    if(confirm("Batalkan pengisian data?")){
+        window.location.href = "dash.html";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+    changeCategory();
+});
+</script>
+
+</body>
+</html>

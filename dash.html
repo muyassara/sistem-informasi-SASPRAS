@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Sistem Data Pertanian</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f7f6;
+            color: #1f2937;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        /* =========================================
+           LAYOUT
+        ========================================= */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================================
+           SIDEBAR (BERSIH TANPA IKON FITUR)
+        ========================================= */
+        .sidebar {
+            width: 215px;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            padding: 22px 16px;
+            z-index: 100;
+        }
+
+        .brand {
+            padding: 0 10px;
+            margin-bottom: 30px;
+        }
+
+        .brand-text {
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.3;
+            color: #111827;
+            letter-spacing: .3px;
+        }
+
+        .brand-text span {
+            display: block;
+            color: #15803d;
+        }
+
+        .menu-title {
+            font-size: 10px;
+            color: #9ca3af;
+            font-weight: 700;
+            padding: 0 10px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .menu {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+
+        .menu li {
+            margin-bottom: 4px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #4b5563;
+            font-size: 12px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .menu a:hover {
+            background: #f0fdf4;
+            color: #15803d;
+        }
+
+        .menu a.active {
+            background: #15803d;
+            color: #ffffff;
+        }
+
+        .sidebar-line {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 12px 10px 20px;
+        }
+
+        /* =========================================
+           MAIN CONTAINER
+        ========================================= */
+        .main {
+            margin-left: 215px;
+            width: calc(100% - 215px);
+            min-height: 100vh;
+        }
+
+        /* =========================================
+           TOPBAR
+        ========================================= */
+        .topbar {
+            height: 68px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .search-box {
+            width: 337px;
+            height: 37px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 100%;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            outline: none;
+            padding: 0 14px;
+            font-size: 12px;
+            background: #fafafa;
+            transition: .2s;
+        }
+
+        .search-box input:focus {
+            border-color: #15803d;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(21, 128, 61, .08);
+        }
+
+        .top-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification {
+            height: 34px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e5e7eb;
+            background: #fafafa;
+            font-size: 11px;
+            font-weight: 600;
+            color: #4b5563;
+            cursor: pointer;
+            border-radius: 7px;
+            transition: .2s;
+        }
+
+        .notification:hover {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #dcfce7;
+            color: #15803d;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .user-info {
+            line-height: 1.25;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .user-role {
+            font-size: 9px;
+            color: #9ca3af;
+        }
+
+        /* =========================================
+           CONTENT
+        ========================================= */
+        .content {
+            padding: 28px 30px 40px;
+        }
+
+        .welcome {
+            margin-bottom: 24px;
+        }
+
+        .welcome h1 {
+            font-size: 22px;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .welcome p {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .welcome-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .add-data-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 38px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 8px;
+            background: #15803d;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: .2s;
+        }
+
+        .add-data-btn:hover {
+            background: #166534;
+            transform: translateY(-1px);
+        }
+
+        /* =========================================
+           STAT CARDS (MINIMALIS)
+        ========================================= */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 11px;
+            padding: 18px 20px;
+            min-height: 95px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-top: 3px solid #e5e7eb;
+            transition: .2s;
+        }
+
+        .stat-card:hover {
+            border-top-color: #15803d;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1;
+        }
+
+        .stat-sub {
+            font-size: 10px;
+            color: #9ca3af;
+            margin-top: 7px;
+        }
+
+        /* =========================================
+           MAIN GRID
+        ========================================= */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.35fr .85fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 11px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .panel-header h2 {
+            font-size: 13px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .panel-link {
+            font-size: 10px;
+            font-weight: 600;
+            color: #15803d;
+            cursor: pointer;
+        }
+
+        .panel-link:hover {
+            text-decoration: underline;
+        }
+
+        .recent-empty {
+            min-height: 270px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .recent-empty-content {
+            max-width: 300px;
+        }
+
+        .recent-empty h3 {
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .recent-empty p {
+            font-size: 11px;
+            line-height: 1.6;
+            color: #9ca3af;
+        }
+
+        /* =========================================
+           STATISTIK
+        ========================================= */
+        .statistics-body {
+            min-height: 270px;
+            padding: 20px;
+        }
+
+        .chart-area {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .donut {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: conic-gradient(#e5e7eb 0deg, #e5e7eb 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .donut::after {
+            content: "";
+            width: 92px;
+            height: 92px;
+            background: #ffffff;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .donut-center {
+            position: absolute;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .donut-number {
+            font-size: 19px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .donut-label {
+            font-size: 9px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 18px;
+            margin-top: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px;
+            color: #6b7280;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-green { background: #16a34a; }
+        .dot-orange { background: #f59e0b; }
+        .dot-blue { background: #3b82f6; }
+        .dot-light-green { background: #86efac; }
+
+        /* =========================================
+           AKSES CEPAT (BERSIH TANPA IKON FITUR)
+        ========================================= */
+        .quick-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .quick-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 18px;
+            min-height: 90px;
+            cursor: pointer;
+            transition: .2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-top: 3px solid #e5e7eb;
+        }
+
+        .quick-card:hover {
+            transform: translateY(-2px);
+            border-top-color: #15803d;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .quick-card h3 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .quick-card p {
+            font-size: 10px;
+            color: #9ca3af;
+            line-height: 1.4;
+        }
+
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
+        @media (max-width: 1050px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .quick-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 800px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 170px;
+                padding: 18px 10px;
+            }
+            .main {
+                margin-left: 170px;
+                width: calc(100% - 170px);
+            }
+            .topbar { padding: 0 16px; }
+            .search-box { width: 190px; }
+            .user-info { display: none; }
+            .content { padding: 20px 16px; }
+        }
+
+        @media (max-width: 550px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                min-height: auto;
+                border-right: none;
+                border-bottom: 1px solid #e5e7eb;
+            }
+            .app { flex-direction: column; }
+            .main { margin-left: 0; width: 100%; }
+            .stat-grid, .quick-grid { grid-template-columns: 1fr; }
+            .search-box { width: 140px; }
+            .welcome h1 { font-size: 20px; }
+            .welcome-row { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =========================================
+         SIDEBAR (BEBAS DARI IKON PADA NAMA FITUR)
+    ========================================== -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-text">
+                SISTEM DATA
+                <span>PERTANIAN</span>
+            </div>
+        </div>
+
+        <div class="menu-title">
+            Menu Utama
+        </div>
+
+        <ul class="menu">
+            <li>
+                <a href="dash.html" class="active">
+                    Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="alsin.html">
+                    Alsintan
+                </a>
+            </li>
+            <li>
+                <a href="pembiayaan.html">
+                    Pembiayaan
+                </a>
+            </li>
+            <li>
+                <a href="sumber-air.html">
+                    Sumber Air
+                </a>
+            </li>
+            <li>
+                <a href="lahan.html">
+                    Lahan
+                </a>
+            </li>
+            <li>
+                <a href="semua-data.html">
+                    Semua Data
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-line"></div>
+
+        <div class="menu-title">
+            Menu Lainnya
+        </div>
+
+        <ul class="menu">
+            <li>
+                <a href="#">
+                    Pengaturan
+                </a>
+            </li>
+            <li id="menuPengguna">
+                <a href="pengguna.html">
+                    Pengguna
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    Backup Data
+                </a>
+            </li>
+            <li>
+                <a href="login.html" onclick="logout(event)">
+                    Keluar
+                </a>
+            </li>
+        </ul>
+
+    </aside>
+
+    <!-- =========================================
+         MAIN CONTENT
+    ========================================== -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="search-box">
+                <input
+                    type="text"
+                    placeholder="Cari data pertanian..."
+                    onkeyup="searchData(event)"
+                >
+            </div>
+
+            <div class="top-user">
+                <button
+                    class="notification"
+                    onclick="showNotification()"
+                >
+                    Notifikasi
+                </button>
+
+                <div class="user-avatar" id="userAvatar">A</div>
+
+                <div class="user-info">
+                    <div class="user-name" id="topUserName">Pengguna</div>
+                    <div class="user-role" id="topUserRole">Pengguna</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <section class="content">
+
+            <!-- WELCOME -->
+            <div class="welcome">
+                <div class="welcome-row">
+                    <div>
+                        <h1>
+                            Selamat Datang, <span id="welcomeUserName">Pengguna</span>
+                        </h1>
+                        <p>
+                            Kelola dan temukan data pertanian dengan mudah dalam satu sistem terpusat.
+                        </p>
+                    </div>
+
+                    <button
+                        class="add-data-btn"
+                        onclick="openPage('tambah-data.html')"
+                    >
+                        Tambah Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- =================================
+                 STATISTIK JUMLAH DATA
+            ================================== -->
+            <div class="stat-grid">
+                <!-- ALSINTAN -->
+                <div class="stat-card">
+                    <div class="stat-label">ALSINTAN</div>
+                    <div class="stat-number" id="statAlsintan">0</div>
+                    <div class="stat-sub">Dokumen</div>
+                </div>
+
+                <!-- PEMBIAYAAN -->
+                <div class="stat-card">
+                    <div class="stat-label">PEMBIAYAAN</div>
+                    <div class="stat-number" id="statPembiayaan">0</div>
+                    <div class="stat-sub">Dokumen</div>
+                </div>
+
+                <!-- SUMBER AIR -->
+                <div class="stat-card">
+                    <div class="stat-label">SUMBER AIR</div>
+                    <div class="stat-number" id="statSumberAir">0</div>
+                    <div class="stat-sub">Dokumen</div>
+                </div>
+
+                <!-- LAHAN -->
+                <div class="stat-card">
+                    <div class="stat-label">LAHAN</div>
+                    <div class="stat-number" id="statLahan">0</div>
+                    <div class="stat-sub">Dokumen</div>
+                </div>
+            </div>
+
+            <!-- =================================
+                 DATA TERBARU + STATISTIK
+            ================================== -->
+            <div class="dashboard-grid">
+
+                <!-- DATA TERBARU -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Data Terbaru</h2>
+                        <span class="panel-link" onclick="openPage('semua-data.html')">
+                            Lihat Semua
+                        </span>
+                    </div>
+
+                    <div class="recent-empty" id="recentData">
+                        <div class="recent-empty-content">
+                            <h3>Belum Ada Data</h3>
+                            <p>Data terbaru akan tampil di sini setelah data dimasukkan ke dalam sistem.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STATISTIK DATA -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Statistik Data</h2>
+                        <span class="panel-link" onclick="openPage('semua-data.html')">
+                            Lihat Detail
+                        </span>
+                    </div>
+
+                    <div class="statistics-body">
+                        <div class="chart-area">
+                            <div class="donut">
+                                <div class="donut-center">
+                                    <div class="donut-number" id="totalData">0</div>
+                                    <div class="donut-label">Total Data</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="legend">
+                            <div class="legend-item">
+                                <span class="legend-dot dot-green"></span>
+                                <span>Alsintan — <span id="legendAlsintan">0</span></span>
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-dot dot-orange"></span>
+                                <span>Pembiayaan — <span id="legendPembiayaan">0</span></span>
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-dot dot-blue"></span>
+                                <span>Sumber Air — <span id="legendSumberAir">0</span></span>
+                            </div>
+
+                            <div class="legend-item">
+                                <span class="legend-dot dot-light-green"></span>
+                                <span>Lahan — <span id="legendLahan">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- =================================
+                 AKSES CEPAT (BERSIH TANPA IKON FITUR)
+            ================================== -->
+            <h2 class="quick-title">Akses Cepat</h2>
+
+            <div class="quick-grid">
+                <div class="quick-card" onclick="openPage('alsin.html')">
+                    <h3>Alsintan</h3>
+                    <p>Data alat dan mesin pertanian.</p>
+                </div>
+
+                <div class="quick-card" onclick="openPage('pembiayaan.html')">
+                    <h3>Pembiayaan</h3>
+                    <p>Data pembiayaan dan AUTP.</p>
+                </div>
+
+                <div class="quick-card" onclick="openPage('sumber-air.html')">
+                    <h3>Sumber Air</h3>
+                    <p>Data irigasi dan sumber air.</p>
+                </div>
+
+                <div class="quick-card" onclick="openPage('lahan.html')">
+                    <h3>Lahan</h3>
+                    <p>Data LBS dan LP2B.</p>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+</div>
+
+<script>
+const STORAGE_KEY = "dataPertanian";
+const SESSION_KEY = "loginSession";
+
+/* Membaca sesi login dengan fallback URL parameter untuk file lokal */
+function getLoginSession() {
+    // 1. Cek parameter URL terlebih dahulu (solusi utama file:/// lokal)
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const authToken = urlParams.get("auth");
+        if (authToken) {
+            let session = null;
+            try {
+                const decoded = decodeURIComponent(escape(atob(authToken)));
+                session = JSON.parse(decoded);
+            } catch (e) {
+                session = JSON.parse(decodeURIComponent(authToken));
+            }
+
+            if (session && session.username) {
+                try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch(e) {}
+                try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch(e) {}
+                return session;
+            }
+        }
+    } catch (e) {
+        console.warn("Gagal membaca auth URL:", e);
+    }
+
+    // 2. Cek sessionStorage
+    try {
+        const rawSession = sessionStorage.getItem(SESSION_KEY);
+        if (rawSession) return JSON.parse(rawSession);
+    } catch (e) {}
+
+    // 3. Cek localStorage
+    try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+    } catch (error) {
+        console.error("Session login tidak valid:", error);
+    }
+
+    return null;
+}
+
+function isAdministrator(session) {
+    return String(session?.role || "").trim().toLowerCase() === "administrator";
+}
+
+/* Terapkan hak akses peran & cegah mental ke login saat file:/// */
+function applyRoleAccess() {
+    let session = getLoginSession();
+
+    // Jika belum login dan diuji via file:///, sediakan sesi default Administrator agar tidak terjadi mental/redirect loop
+    if (!session) {
+        const isLocalFile = window.location.protocol === "file:";
+        if (isLocalFile) {
+            session = {
+                id: "USR-001",
+                nama: "Administrator",
+                username: "admin",
+                role: "Administrator",
+                loginAt: new Date().toISOString()
+            };
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch(e) {}
+            try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch(e) {}
+        } else {
+            window.location.replace("login.html");
+            return null;
+        }
+    }
+
+    const admin = isAdministrator(session);
+
+    // Menu Pengguna hanya muncul untuk Administrator
+    const menuPengguna = document.getElementById("menuPengguna");
+    if (menuPengguna) {
+        menuPengguna.style.display = admin ? "" : "none";
+    }
+
+    // Identitas akun di topbar
+    const nama = session.nama || session.username || "Pengguna";
+    const role = session.role || "Pengguna";
+
+    const avatar = document.getElementById("userAvatar");
+    const topName = document.getElementById("topUserName");
+    const topRole = document.getElementById("topUserRole");
+    const welcome = document.getElementById("welcomeUserName");
+
+    if (avatar) avatar.textContent = nama.charAt(0).toUpperCase();
+    if (topName) topName.textContent = nama;
+    if (topRole) topRole.textContent = role;
+    if (welcome) welcome.textContent = nama;
+
+    return session;
+}
+
+function protectUserPage() {
+    const page = window.location.pathname.split("/").pop().toLowerCase();
+    if (page !== "pengguna.html") return;
+
+    const session = getLoginSession();
+    if (!session || !isAdministrator(session)) {
+        window.location.replace("dash.html");
+    }
+}
+
+function getAllData() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const data = JSON.parse(raw);
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error("Gagal membaca localStorage:", error);
+        return [];
+    }
+}
+
+function openPage(page) {
+    if (page === "pengguna.html") {
+        const session = getLoginSession();
+        if (!session || !isAdministrator(session)) {
+            alert("Akses ditolak. Halaman Pengguna hanya dapat diakses Administrator.");
+            return;
+        }
+    }
+    window.location.href = page;
+}
+
+function searchData(event) {
+    if (event.key !== "Enter") return;
+    const keyword = event.target.value.trim();
+    if (!keyword) return;
+
+    window.location.href = "semua-data.html?search=" + encodeURIComponent(keyword);
+}
+
+function showNotification() {
+    alert("Tidak ada notifikasi baru saat ini.");
+}
+
+function namaKategori(kategori) {
+    const nama = {
+        alsintan: "Alsintan",
+        pembiayaan: "Pembiayaan",
+        "sumber-air": "Sumber Air",
+        lahan: "Lahan"
+    };
+    return nama[kategori] || "Data Pertanian";
+}
+
+function ambilNamaData(data) {
+    const d = data && data.detail ? data.detail : {};
+    if (data.category === "alsintan") return d.nama || d.namaAlat || "Data Alsintan";
+    if (data.category === "pembiayaan") return d.namaProgram || "Data Pembiayaan";
+    if (data.category === "sumber-air") return d.namaInfrastruktur || "Data Sumber Air";
+    if (data.category === "lahan") return d.namaWilayah || "Data Lahan";
+    return "Data Pertanian";
+}
+
+function formatTanggal(tanggal) {
+    if (!tanggal) return "";
+    const date = new Date(tanggal);
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleDateString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric"
+    });
+}
+
+function updateDonut(counts, total) {
+    const donut = document.querySelector(".donut");
+    if (!donut) return;
+
+    if (total === 0) {
+        donut.style.background = "conic-gradient(#e5e7eb 0deg, #e5e7eb 360deg)";
+        return;
+    }
+
+    const colors = ["#16a34a", "#f59e0b", "#3b82f6", "#86efac"];
+    const values = [
+        counts.alsintan,
+        counts.pembiayaan,
+        counts["sumber-air"],
+        counts.lahan
+    ];
+
+    let start = 0;
+    const parts = [];
+
+    values.forEach((value, index) => {
+        if (value <= 0) return;
+        const angle = (value / total) * 360;
+        const end = start + angle;
+        parts.push(`${colors[index]} ${start}deg ${end}deg`);
+        start = end;
+    });
+
+    if (!parts.length) {
+        parts.push("#e5e7eb 0deg 360deg");
+    }
+
+    donut.style.background = `conic-gradient(${parts.join(", ")})`;
+}
+
+function tampilkanDataTerbaru(data) {
+    const container = document.getElementById("recentData");
+    if (!container) return;
+
+    if (!data.length) {
+        container.innerHTML = `
+            <div class="recent-empty-content">
+                <h3>Belum Ada Data</h3>
+                <p>Data terbaru akan tampil di sini setelah data dimasukkan ke dalam sistem.</p>
+            </div>
+        `;
+        return;
+    }
+
+    const terbaru = [...data]
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+        .slice(0, 5);
+
+    container.style.display = "block";
+    container.style.minHeight = "270px";
+    container.style.padding = "10px 18px";
+
+    container.innerHTML = terbaru.map(item => `
+        <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            padding:12px 0;
+            border-bottom:1px solid #f0f0f0;
+        ">
+            <div style="min-width:0">
+                <div style="
+                    font-size:11px;
+                    font-weight:600;
+                    color:#374151;
+                    white-space:nowrap;
+                    overflow:hidden;
+                    text-overflow:ellipsis;
+                ">
+                    ${escapeHtml(ambilNamaData(item))}
+                </div>
+
+                <div style="
+                    font-size:9px;
+                    color:#15803d;
+                    margin-top:2px;
+                    font-weight:500;
+                ">
+                    ${namaKategori(item.category)}
+                </div>
+            </div>
+
+            <div style="
+                font-size:9px;
+                color:#9ca3af;
+                white-space:nowrap;
+            ">
+                ${formatTanggal(item.createdAt)}
+            </div>
+        </div>
+    `).join("");
+}
+
+function escapeHtml(text) {
+    return String(text || "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
+
+function muatDashboard() {
+    fetch('get_data.php')
+        .then(response => response.json())
+        .then(data => {
+            const counts = {
+                alsintan: 0,
+                pembiayaan: 0,
+                "sumber-air": 0,
+                lahan: 0
+            };
+
+            data.forEach(item => {
+                const kat = String(item.category || "").trim().toLowerCase();
+                if (Object.prototype.hasOwnProperty.call(counts, kat)) {
+                    counts[kat]++;
+                }
+            });
+
+            const total = data.length;
+
+            const setText = (id, value) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value;
+            };
+
+            // Pasang angka ke kartu dashboard
+            setText("statAlsintan", counts.alsintan);
+            setText("statPembiayaan", counts.pembiayaan);
+            setText("statSumberAir", counts["sumber-air"]);
+            setText("statLahan", counts.lahan);
+            setText("totalData", total);
+
+            setText("legendAlsintan", counts.alsintan);
+            setText("legendPembiayaan", counts.pembiayaan);
+            setText("legendSumberAir", counts["sumber-air"]);
+            setText("legendLahan", counts.lahan);
+
+            updateDonut(counts, total);
+            tampilkanDataTerbaru(data);
+        })
+        .catch(err => console.error("Gagal memuat data dashboard:", err));
+}
+document.addEventListener("DOMContentLoaded", function() {
+    const session = applyRoleAccess();
+    if (!session) return;
+
+    protectUserPage();
+    muatDashboard();
+
+    window.addEventListener("focus", muatDashboard);
+
+    window.addEventListener("storage", function(event) {
+        if (event.key === STORAGE_KEY) {
+            muatDashboard();
+        }
+    });
+});
+
+function logout(event) {
+    if (event) event.preventDefault();
+    try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
+    try { sessionStorage.removeItem(SESSION_KEY); } catch(e) {}
+    window.location.replace("login.html");
+}
+</script>
+
+</body>
+</html>

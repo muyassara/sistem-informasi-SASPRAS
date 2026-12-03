@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengguna | Sistem Data Pertanian</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: #f8fafc; color: #1e293b; }
+button, input, select { font-family: inherit; }
+a { text-decoration: none; color: inherit; }
+
+.app { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    min-height: 100vh;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+}
+.brand { padding: 0 8px; margin-bottom: 28px; }
+.brand-text { font-size: 14px; font-weight: 800; line-height: 1.25; letter-spacing: 0.3px; color: #0f172a; }
+.brand-text span { display: block; color: #15803d; }
+
+.menu-title {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0 10px;
+    margin: 14px 0 8px;
+}
+.menu { list-style: none; margin-bottom: 12px; }
+.menu li { margin-bottom: 4px; }
+.menu a {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 9px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.menu a:hover { background: #f1f5f9; color: #0f172a; }
+.menu a.active { background: #15803d; color: #ffffff; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2); }
+.sidebar-line { height: 1px; background: #e2e8f0; margin: 10px 0 14px; }
+
+/* MAIN CONTENT */
+.main { margin-left: 240px; width: calc(100% - 240px); min-height: 100vh; display: flex; flex-direction: column; }
+
+/* TOPBAR */
+.topbar {
+    height: 72px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 36px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.search-top { position: relative; width: 340px; }
+.search-top input {
+    width: 100%;
+    height: 40px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0 14px;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s;
+}
+.search-top input:focus {
+    background: #fff;
+    border-color: #15803d;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
+}
+
+.top-user { display: flex; align-items: center; gap: 14px; }
+.btn-notif {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #475569;
+    transition: 0.2s;
+}
+.btn-notif:hover { background: #f8fafc; color: #0f172a; }
+.user-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.user-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+}
+.user-name { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.2; }
+.user-role { font-size: 11px; color: #64748b; }
+
+/* CONTENT WRAPPER */
+.content { padding: 32px 36px 48px; max-width: 1380px; width: 100%; margin: 0 auto; }
+.breadcrumb { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+.breadcrumb span { color: #15803d; font-weight: 600; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.page-header h1 { font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+.page-header p { font-size: 13px; color: #64748b; }
+
+/* CARD & TOOLBAR */
+.card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); overflow: hidden; }
+.header { padding: 18px 24px; border-bottom: 1px solid #f1f5f9; }
+.header h2 { font-size: 15px; font-weight: 700; color: #0f172a; }
+.header p { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+.toolbar { padding: 18px 24px; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid #f1f5f9; flex-wrap: wrap; }
+.search-box { flex: 1; min-width: 240px; }
+.search-box input {
+    width: 100%; height: 42px;
+    border: 1px solid #d1d5db; border-radius: 8px;
+    padding: 0 14px; outline: none; font-size: 13px;
+    transition: all 0.2s;
+}
+.search-box input:focus, .toolbar select:focus { border-color: #15803d; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1); }
+.toolbar select {
+    height: 42px; border: 1px solid #d1d5db; border-radius: 8px;
+    padding: 0 32px 0 12px; background: #fff; font-size: 13px;
+    outline: none; color: #334155; font-weight: 500;
+}
+
+.btn {
+    height: 42px; border-radius: 8px; padding: 0 18px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; transition: all 0.2s; border: none;
+}
+.btn-primary { background: #15803d; color: #fff; }
+.btn-primary:hover { background: #166534; box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2); }
+.btn-secondary { background: #f1f5f9; color: #475569; }
+.btn-secondary:hover { background: #e2e8f0; color: #0f172a; }
+.btn-danger { background: #dc2626; color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+
+.count-info { padding: 12px 24px; color: #64748b; font-size: 12px; border-bottom: 1px solid #f1f5f9; background: #fafafa; }
+.count-info strong { color: #15803d; }
+
+/* STATUS PILLS */
+.status-pills { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 24px; border-bottom: 1px solid #f1f5f9; background: #fff; }
+.pill-btn {
+    border: 1px solid #e2e8f0; background: #f8fafc;
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    color: #475569; transition: 0.2s;
+}
+.pill-btn:hover { background: #e2e8f0; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 860px; }
+th {
+    text-align: left; background: #f8fafc; color: #64748b;
+    font-size: 12px; font-weight: 700; padding: 14px 18px;
+    border-bottom: 1px solid #e2e8f0; text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+td { font-size: 13px; padding: 14px 18px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+tr:hover td { background: #f8fafc; }
+
+.user-cell { display: flex; align-items: center; gap: 12px; }
+.avatar-small {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: #dcfce7; color: #15803d;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+}
+.user-main { font-weight: 700; font-size: 13px; color: #0f172a; }
+.user-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+.badge { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge-admin { background: #ede9fe; color: #6d28d9; }
+.badge-operator { background: #dbeafe; color: #1d4ed8; }
+.badge-viewer { background: #f1f5f9; color: #475569; }
+.badge-active { background: #dcfce7; color: #15803d; }
+.badge-inactive { background: #fee2e2; color: #dc2626; }
+.badge-pending { background: #fef3c7; color: #b45309; }
+.badge-rejected { background: #fee2e2; color: #b91c1c; }
+
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.action {
+    border: 1px solid #e2e8f0; background: #fff;
+    border-radius: 6px; padding: 6px 12px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: 0.15s;
+}
+.action:hover { background: #f8fafc; border-color: #cbd5e1; }
+.action.edit { color: #15803d; }
+.action.reset { color: #2563eb; }
+.action.status { color: #d97706; }
+.action.delete { color: #dc2626; }
+.action.approve { background: #15803d; color: #fff; border-color: #15803d; }
+.action.approve:hover { background: #166534; }
+.action.reject { background: #dc2626; color: #fff; border-color: #dc2626; }
+.action.reject:hover { background: #b91c1c; }
+
+.empty { text-align: center; padding: 48px 20px; color: #94a3b8; font-size: 13px; }
+
+/* CARD PENDING ACC */
+.pending-card { display: none; border-color: #fde68a; background: #fffdf5; }
+.pending-card.show { display: block; }
+.pending-title { display: flex; align-items: center; gap: 8px; }
+.pending-count {
+    background: #dc2626; color: #fff;
+    min-width: 20px; height: 20px; padding: 0 6px;
+    border-radius: 20px; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.notice { margin: 14px 24px 0; padding: 12px 16px; border-radius: 8px; background: #fffbeb; border: 1px solid #fef3c7; color: #92400e; font-size: 12px; line-height: 1.5; }
+
+/* MODALS */
+.modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+    z-index: 100; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-backdrop.show { display: flex; }
+.modal { width: 100%; max-width: 520px; background: #ffffff; border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.12); overflow: hidden; }
+.modal-header { padding: 18px 24px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-size: 16px; font-weight: 700; color: #0f172a; }
+.modal-close { border: 0; background: transparent; font-size: 18px; color: #94a3b8; cursor: pointer; font-weight: 700; }
+.modal-body { padding: 22px 24px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+.form-group input, .form-group select {
+    width: 100%; height: 42px; border: 1px solid #cbd5e1;
+    border-radius: 8px; padding: 0 12px; font-size: 13px; outline: none; background: #fff;
+}
+.form-group input:focus, .form-group select:focus { border-color: #15803d; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1); }
+.form-full { grid-column: 1 / -1; }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f8fafc; border-radius: 8px; padding: 14px; margin-bottom: 18px; border: 1px solid #e2e8f0; }
+.info-item small { display: block; color: #94a3b8; font-size: 11px; margin-bottom: 4px; font-weight: 600; }
+.info-item strong { font-size: 13px; color: #0f172a; }
+
+.modal-footer { padding: 16px 24px; border-top: 1px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: flex-end; gap: 10px; }
+.form-error { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 12px; border-radius: 8px; font-size: 12px; margin-bottom: 16px; }
+.form-error.show { display: block; }
+
+.toast {
+    position: fixed; right: 28px; bottom: 28px; z-index: 200;
+    background: #15803d; color: #fff; padding: 14px 20px;
+    border-radius: 8px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    transform: translateY(20px); opacity: 0; pointer-events: none; transition: 0.2s;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+@media (max-width: 820px) {
+    .sidebar { width: 70px; padding: 20px 8px; }
+    .brand-text, .menu-title { display: none; }
+    .main { margin-left: 70px; width: calc(100% - 70px); }
+    .topbar { padding: 0 18px; }
+    .search-top { display: none; }
+    .content { padding: 20px 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-text">SISTEM DATA<span>PERTANIAN</span></div>
+    </div>
+    
+    <div class="menu-title">MENU UTAMA</div>
+    <ul class="menu">
+        <li><a href="dash.html">Dashboard</a></li>
+        <li><a href="alsin.html">Alsintan</a></li>
+        <li><a href="pembiayaan.html">Pembiayaan</a></li>
+        <li><a href="sumber-air.html">Sumber Air</a></li>
+        <li><a href="lahan.html">Lahan</a></li>
+        <li><a href="semua-data.html">Semua Data</a></li>
+    </ul>
+
+    <div class="sidebar-line"></div>
+    <div class="menu-title">MENU LAINNYA</div>
+    <ul class="menu">
+        <li><a href="pengaturan.html">Pengaturan</a></li>
+        <li><a href="pengguna.html" class="active">Pengguna</a></li>
+        <li><a href="backup.html">Backup Data</a></li>
+        <li><a href="#" onclick="logout(event)">Keluar</a></li>
+    </ul>
+</aside>
+
+<main class="main">
+<header class="topbar">
+    <div class="search-top">
+        <input type="text" placeholder="Cari data pertanian..." onkeyup="if(event.key==='Enter') window.location.href='semua-data.html?search='+encodeURIComponent(this.value)">
+    </div>
+    <div class="top-user">
+        <button class="btn-notif" onclick="alert('Belum ada notifikasi baru.')">Notifikasi</button>
+        <div class="user-profile">
+            <div class="user-avatar" id="topAvatar">A</div>
+            <div>
+                <div class="user-name" id="topName">Administrator Kantor</div>
+                <div class="user-role" id="topRole">Administrator</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="content">
+    <div class="breadcrumb">Dashboard / <span>Pengguna</span></div>
+    
+    <div class="page-header">
+        <div>
+            <h1>Pengguna</h1>
+            <p>Kelola akun, persetujuan pendaftaran baru, dan hak akses pengguna sistem.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddModal()">+ Tambah Pengguna</button>
+    </div>
+
+    <!-- KARTU PERMINTAAN PENDAFTARAN (PENDING ACC) -->
+    <div class="card pending-card" id="pendingCard">
+        <div class="header">
+            <div>
+                <div class="pending-title">
+                    <h2>Permintaan Pendaftaran (Menunggu ACC)</h2>
+                    <span class="pending-count" id="pendingCount">0</span>
+                </div>
+                <p>Pengguna berikut telah mendaftar mandiri dan memerlukan persetujuan Administrator sebelum dapat login.</p>
+            </div>
+        </div>
+
+        <div class="notice">
+            Silakan periksa data pendaftar. Klik <strong>Setujui (ACC)</strong> untuk mengaktifkan akun dan menentukan hak akses (Operator / Viewer).
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pendaftar</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Diajukan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="pendingTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- KARTU DAFTAR PENGGUNA TERDAFTAR -->
+    <div class="card">
+        <div class="header">
+            <div>
+                <h2>Daftar Pengguna Sistem</h2>
+                <p>Seluruh akun pengguna terdaftar yang bersumber langsung dari database MySQL.</p>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-box">
+                <input id="searchUser" type="text" placeholder="Cari nama atau username pengguna..." oninput="renderUsers()">
+            </div>
+            <select id="roleFilter" onchange="renderUsers()">
+                <option value="">Semua Role</option>
+                <option value="Administrator">Administrator</option>
+                <option value="Operator">Operator</option>
+                <option value="Viewer">Viewer</option>
+            </select>
+            <select id="statusFilter" onchange="renderUsers()">
+                <option value="">Semua Status</option>
+                <option value="aktif">Aktif</option>
+                <option value="nonaktif">Nonaktif</option>
+                <option value="ditolak">Ditolak</option>
+            </select>
+        </div>
+
+        <div class="status-pills" id="statusSummary"></div>
+
+        <div class="count-info">
+            Menampilkan <strong id="userCount">0</strong> pengguna terdaftar
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pengguna</th>
+                        <th>Username</th>
+                        <th>Role Akses</th>
+                        <th>Status</th>
+                        <th>Tanggal Terdaftar</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="userTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</main>
+</div>
+
+<!-- MODAL TAMBAH/EDIT -->
+<div class="modal-backdrop" id="userModal">
+<div class="modal">
+    <div class="modal-header">
+        <h3 id="modalTitle">Tambah Pengguna</h3>
+        <button class="modal-close" onclick="closeModal()">Tutup</button>
+    </div>
+    <div class="modal-body">
+        <div class="form-error" id="formError"></div>
+        <input type="hidden" id="editUserId">
+        <div class="form-grid">
+            <div class="form-group form-full">
+                <label>Nama Lengkap *</label>
+                <input id="nama" type="text" placeholder="Contoh: Budi Santoso">
+            </div>
+            <div class="form-group">
+                <label>Username *</label>
+                <input id="username" type="text" placeholder="Contoh: budi">
+            </div>
+            <div class="form-group">
+                <label>Role Hak Akses *</label>
+                <select id="role">
+                    <option value="Operator">Operator (Input &amp; Edit Data)</option>
+                    <option value="Viewer">Viewer (Hanya Lihat &amp; Cetak)</option>
+                    <option value="Administrator">Administrator (Akses Penuh)</option>
+                </select>
+            </div>
+            <div class="form-group form-full">
+                <label>Password (Kosongkan bila tidak ingin mengubah password)</label>
+                <input id="password" type="password" placeholder="Password minimal 6 karakter">
+            </div>
+            <div class="form-group form-full">
+                <label>Status Akun *</label>
+                <select id="status">
+                    <option value="aktif">Aktif</option>
+                    <option value="nonaktif">Nonaktif</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        <button class="btn btn-primary" onclick="saveUser()">Simpan Pengguna</button>
+    </div>
+</div>
+</div>
+
+<!-- MODAL PERSETUJUAN (ACC) -->
+<div class="modal-backdrop" id="approvalModal">
+<div class="modal">
+    <div class="modal-header">
+        <h3>Setujui Pendaftaran Akun</h3>
+        <button class="modal-close" onclick="closeApprovalModal()">Tutup</button>
+    </div>
+    <div class="modal-body">
+        <div class="form-error" id="approvalError"></div>
+        <input type="hidden" id="approvalUserId">
+
+        <div class="info-grid">
+            <div class="info-item"><small>Nama Lengkap</small><strong id="approvalNama">-</strong></div>
+            <div class="info-item"><small>Username</small><strong id="approvalUsername">-</strong></div>
+            <div class="info-item"><small>Email</small><strong id="approvalEmail">-</strong></div>
+            <div class="info-item"><small>Status Saat Ini</small><strong style="color:#b45309">Pending (Menunggu ACC)</strong></div>
+        </div>
+
+        <div class="form-group">
+            <label>Berikan Role Akses *</label>
+            <select id="approvalRole">
+                <option value="Operator">Operator (Bisa Tambah, Edit &amp; Kelola Data)</option>
+                <option value="Viewer">Viewer (Hanya Melihat &amp; Cetak Laporan)</option>
+                <option value="Administrator">Administrator (Akses Penuh)</option>
+            </select>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeApprovalModal()">Batal</button>
+        <button class="btn btn-primary" onclick="approveUser()">Setujui &amp; Aktifkan Akun</button>
+    </div>
+</div>
+</div>
+
+<!-- MODAL TOLAK -->
+<div class="modal-backdrop" id="rejectModal">
+<div class="modal">
+    <div class="modal-header">
+        <h3>Tolak Pendaftaran</h3>
+        <button class="modal-close" onclick="closeRejectModal()">Tutup</button>
+    </div>
+    <div class="modal-body">
+        <div class="form-error" id="rejectError"></div>
+        <input type="hidden" id="rejectUserId">
+        <p style="font-size:13px; color:#475569; line-height:1.6; margin-bottom:14px;">
+            Pendaftaran untuk <strong id="rejectNama">-</strong> akan ditolak dan akun tidak dapat mengakses sistem.
+        </p>
+        <div class="form-group">
+            <label>Alasan Penolakan</label>
+            <input id="rejectReason" type="text" placeholder="Contoh: Bukan staf dari instansi terkait">
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeRejectModal()">Batal</button>
+        <button class="btn btn-danger" onclick="rejectUser()">Tolak Akun</button>
+    </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let usersData = [];
+const SESSION_KEY = "loginSession";
+
+// Mengambil sesi login dengan parsing berlapis yang aman
+function getSession() {
+    try {
+        let raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        while (typeof raw === "string") {
+            try {
+                const parsed = JSON.parse(raw);
+                if (typeof parsed === "object" && parsed !== null) {
+                    return parsed;
+                }
+                raw = parsed;
+            } catch (e) {
+                break;
+            }
+        }
+        return raw;
+    } catch (e) {
+        return null;
+    }
+}
+
+// Proteksi: Hanya peran Administrator yang diizinkan mengakses halaman ini
+function checkAdministrator() {
+    const session = getSession();
+
+    if (!session || !session.username) {
+        alert("Sesi login berakhir. Silakan login kembali sebagai Administrator.");
+        window.location.href = "login.html";
+        return false;
+    }
+
+    if (String(session.role || "").trim().toLowerCase() !== "administrator") {
+        alert("Akses ditolak. Halaman Pengguna hanya dapat diakses oleh Administrator.");
+        window.location.href = "dash.html";
+        return false;
+    }
+
+    return true;
+}
+
+function loadCurrentUser() {
+    const session = getSession();
+    if (!session) return;
+    const name = session.nama || session.username || "Administrator";
+    const role = session.role || "Administrator";
+    document.getElementById("topName").textContent = name;
+    document.getElementById("topRole").textContent = role;
+    document.getElementById("topAvatar").textContent = name.charAt(0).toUpperCase();
+}
+
+// 1. AMBIL SELURUH DATA USER DARI DATABASE MYSQL
+function fetchUsers() {
+    fetch('api_pengguna.php?action=get_users')
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                usersData = (res.data || []).map(u => ({
+                    ...u,
+                    status: String(u.status || '').toLowerCase().trim()
+                }));
+                renderPending();
+                renderUsers();
+            } else {
+                showToast("Gagal mengambil data pengguna dari database.");
+            }
+        })
+        .catch(err => {
+            console.error("Gagal terhubung ke database:", err);
+            showToast("Koneksi ke database gagal.");
+        });
+}
+
+// 2. TAMPILKAN DAFTAR AKUN YANG MENUNGGU PERSETUJUAN (PENDING ACC)
+function renderPending() {
+    const pending = usersData.filter(u => u.status === "pending");
+    const card = document.getElementById("pendingCard");
+    const count = document.getElementById("pendingCount");
+    const tbody = document.getElementById("pendingTable");
+
+    count.textContent = pending.length;
+    tbody.innerHTML = "";
+
+    if (pending.length === 0) {
+        card.classList.remove("show");
+        return;
+    }
+
+    card.classList.add("show");
+
+    pending.forEach(user => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>
+                <div class="user-cell">
+                    <div class="avatar-small">${escapeHtml((user.nama || user.username || "?").charAt(0).toUpperCase())}</div>
+                    <div>
+                        <div class="user-main">${escapeHtml(user.nama || "-")}</div>
+                        <div class="user-sub">ID: ${escapeHtml(user.id || "-")}</div>
+                    </div>
+                </div>
+            </td>
+            <td><strong>${escapeHtml(user.username || "-")}</strong></td>
+            <td>${escapeHtml(user.email || "-")}</td>
+            <td>${formatDate(user.createdAt)}</td>
+            <td>
+                <div class="actions">
+                    <button class="action approve" onclick="openApprovalModal('${escapeJs(user.id)}')">Setujui (ACC)</button>
+                    <button class="action reject" onclick="openRejectModal('${escapeJs(user.id)}')">Tolak</button>
+                </div>
+            </td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+// 3. TAMPILKAN DAFTAR PENGGUNA TERDAFTAR (AKTIF / NONAKTIF / DITOLAK)
+function renderUsers() {
+    const summary = { total: 0, aktif: 0, nonaktif: 0, pending: 0, ditolak: 0 };
+    usersData.forEach(user => {
+        summary.total++;
+        const s = user.status;
+        if (summary.hasOwnProperty(s)) summary[s]++;
+    });
+
+    const summaryEl = document.getElementById("statusSummary");
+    if (summaryEl) {
+        summaryEl.innerHTML = `
+            <button type="button" class="pill-btn" onclick="setStatusFilter('')">Semua <strong>${summary.total}</strong></button>
+            <button type="button" class="pill-btn" onclick="setStatusFilter('aktif')" style="color:#15803d; border-color:#bbf7d0; background:#f0fdf4;">Aktif <strong>${summary.aktif}</strong></button>
+            <button type="button" class="pill-btn" onclick="setStatusFilter('nonaktif')" style="color:#dc2626; border-color:#fecaca; background:#fef2f2;">Nonaktif <strong>${summary.nonaktif}</strong></button>
+            <button type="button" class="pill-btn" onclick="setStatusFilter('pending')" style="color:#b45309; border-color:#fde68a; background:#fffbeb;">Pending <strong>${summary.pending}</strong></button>
+            <button type="button" class="pill-btn" onclick="setStatusFilter('ditolak')" style="color:#b91c1c; border-color:#fecaca; background:#fff1f2;">Ditolak <strong>${summary.ditolak}</strong></button>
+        `;
+    }
+
+    const searchInput = document.getElementById("searchUser");
+    const search = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    const role = document.getElementById("roleFilter").value;
+    const status = document.getElementById("statusFilter").value;
+
+    const filtered = usersData.filter(user => {
+        if (user.status === "pending") return false;
+
+        const nama = String(user.nama || "").toLowerCase();
+        const username = String(user.username || "").toLowerCase();
+        const matchSearch = !search || nama.includes(search) || username.includes(search);
+        const matchRole = !role || String(user.role || "") === role;
+        const matchStatus = !status || String(user.status || "") === status;
+        return matchSearch && matchRole && matchStatus;
+    });
+
+    document.getElementById("userCount").textContent = filtered.length;
+    const tbody = document.getElementById("userTable");
+    tbody.innerHTML = "";
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty">Tidak ada pengguna yang cocok dengan kriteria filter.</div></td></tr>`;
+        return;
+    }
+
+    filtered.forEach(user => {
+        const tr = document.createElement("tr");
+        const roleClass = user.role === "Administrator" ? "badge-admin" : user.role === "Operator" ? "badge-operator" : "badge-viewer";
+        let statusClass = "badge-inactive";
+        let statusText = "Nonaktif";
+
+        if (user.status === "aktif") {
+            statusClass = "badge-active";
+            statusText = "Aktif";
+        } else if (user.status === "ditolak") {
+            statusClass = "badge-rejected";
+            statusText = "Ditolak";
+        }
+
+        tr.innerHTML = `
+            <td>
+                <div class="user-cell">
+                    <div class="avatar-small">${escapeHtml((user.nama || user.username || "?").charAt(0).toUpperCase())}</div>
+                    <div>
+                        <div class="user-main">${escapeHtml(user.nama || "-")}</div>
+                        <div class="user-sub">ID: ${escapeHtml(user.id || "-")}</div>
+                    </div>
+                </div>
+            </td>
+            <td><strong>${escapeHtml(user.username || "-")}</strong></td>
+            <td><span class="badge ${roleClass}">${escapeHtml(user.role || "-")}</span></td>
+            <td><span class="badge ${statusClass}">${statusText}</span></td>
+            <td>${formatDate(user.createdAt)}</td>
+            <td>
+                <div class="actions">
+                    <button class="action edit" onclick="editUser('${escapeJs(user.id)}')">Edit</button>
+                    <button class="action reset" onclick="resetPassword('${escapeJs(user.id)}')">Reset</button>
+                    <button class="action status" onclick="toggleStatus('${escapeJs(user.id)}')">
+                        ${user.status === "aktif" ? "Nonaktifkan" : "Aktifkan"}
+                    </button>
+                    <button class="action delete" onclick="deleteUser('${escapeJs(user.id)}')">Hapus</button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function setStatusFilter(status) {
+    const searchInput = document.getElementById("searchUser");
+    if (searchInput) searchInput.value = "";
+    document.getElementById("roleFilter").value = "";
+    document.getElementById("statusFilter").value = status;
+    renderUsers();
+}
+
+// 4. LOGIKA MODAL SETUJUI (ACC)
+function openApprovalModal(id) {
+    const user = usersData.find(u => String(u.id) === String(id));
+    if (!user) return;
+    document.getElementById("approvalUserId").value = user.id;
+    document.getElementById("approvalNama").textContent = user.nama || "-";
+    document.getElementById("approvalUsername").textContent = user.username || "-";
+    document.getElementById("approvalEmail").textContent = user.email || "-";
+    document.getElementById("approvalRole").value = "Operator";
+    document.getElementById("approvalError").classList.remove("show");
+    document.getElementById("approvalModal").classList.add("show");
+}
+
+function approveUser() {
+    const id = document.getElementById("approvalUserId").value;
+    const role = document.getElementById("approvalRole").value;
+
+    const fd = new FormData();
+    fd.append('action', 'approve');
+    fd.append('id', id);
+    fd.append('role', role);
+
+    fetch('api_pengguna.php', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                closeApprovalModal();
+                fetchUsers();
+                showToast(res.message);
+            } else {
+                showModalError("approvalError", res.message);
+            }
+        })
+        .catch(err => {
+            showModalError("approvalError", "Gagal memperbarui database: " + err.message);
+        });
+}
+
+// 5. LOGIKA MODAL TOLAK
+function openRejectModal(id) {
+    const user = usersData.find(u => String(u.id) === String(id));
+    if (!user) return;
+    document.getElementById("rejectUserId").value = user.id;
+    document.getElementById("rejectNama").textContent = user.nama || user.username || "-";
+    document.getElementById("rejectReason").value = "";
+    document.getElementById("rejectError").classList.remove("show");
+    document.getElementById("rejectModal").classList.add("show");
+}
+
+function rejectUser() {
+    const id = document.getElementById("rejectUserId").value;
+    const reason = document.getElementById("rejectReason").value.trim();
+
+    const fd = new FormData();
+    fd.append('action', 'reject');
+    fd.append('id', id);
+    fd.append('reason', reason);
+
+    fetch('api_pengguna.php', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                closeRejectModal();
+                fetchUsers();
+                showToast(res.message);
+            } else {
+                showModalError("rejectError", res.message);
+            }
+        });
+}
+
+// 6. LOGIKA TAMBAH & EDIT USER OLEH ADMIN
+function openAddModal() {
+    clearForm();
+    document.getElementById("modalTitle").textContent = "Tambah Pengguna Baru";
+    document.getElementById("userModal").classList.add("show");
+}
+
+function editUser(id) {
+    const user = usersData.find(u => String(u.id) === String(id));
+    if (!user) return;
+
+    document.getElementById("editUserId").value = user.id;
+    document.getElementById("nama").value = user.nama || "";
+    document.getElementById("username").value = user.username || "";
+    document.getElementById("password").value = "";
+    document.getElementById("role").value = user.role || "Operator";
+    document.getElementById("status").value = user.status === "aktif" ? "aktif" : "nonaktif";
+    document.getElementById("modalTitle").textContent = "Edit Data Pengguna";
+    document.getElementById("userModal").classList.add("show");
+}
+
+function saveUser() {
+    const id = document.getElementById("editUserId").value;
+    const nama = document.getElementById("nama").value.trim();
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const role = document.getElementById("role").value;
+    const status = document.getElementById("status").value;
+
+    const fd = new FormData();
+    fd.append('action', 'save');
+    fd.append('id', id);
+    fd.append('nama', nama);
+    fd.append('username', username);
+    fd.append('password', password);
+    fd.append('role', role);
+    fd.append('status', status);
+
+    fetch('api_pengguna.php', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                closeModal();
+                fetchUsers();
+                showToast(res.message);
+            } else {
+                showModalError("formError", res.message);
+            }
+        });
+}
+
+function toggleStatus(id) {
+    const user = usersData.find(u => String(u.id) === String(id));
+    if (!user) return;
+
+    const next = user.status === "aktif" ? "nonaktif" : "aktif";
+    if (!confirm(`Yakin ingin mengubah status akun ${user.nama} menjadi ${next}?`)) return;
+
+    const fd = new FormData();
+    fd.append('action', 'toggle_status');
+    fd.append('id', id);
+    fd.append('status', next);
+
+    fetch('api_pengguna.php', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                fetchUsers();
+                showToast(res.message);
+            }
+        });
+}
+
+function deleteUser(id) {
+    const user = usersData.find(u => String(u.id) === String(id));
+    if (!user) return;
+
+    if (!confirm(`Yakin ingin menghapus permanen pengguna ${user.nama} dari database?`)) return;
+
+    const fd = new FormData();
+    fd.append('action', 'delete');
+    fd.append('id', id);
+
+    fetch('api_pengguna.php', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                fetchUsers();
+                showToast(res.message);
+            }
+        });
+}
+
+function resetPassword(id) {
+    const user = usersData.find(u => String(u.id) === String(id));
+    if (!user) return;
+
+    const newPass = prompt(`Masukkan password baru untuk ${user.username} (minimal 6 karakter):`);
+    if (!newPass) return;
+
+    const fd = new FormData();
+    fd.append('action', 'reset_password');
+    fd.append('id', id);
+    fd.append('password', newPass);
+
+    fetch('api_pengguna.php', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                showToast(res.message);
+            } else {
+                alert(res.message);
+            }
+        });
+}
+
+function closeModal() { document.getElementById("userModal").classList.remove("show"); clearForm(); }
+function clearForm() {
+    document.getElementById("editUserId").value = "";
+    document.getElementById("nama").value = "";
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("role").value = "Operator";
+    document.getElementById("status").value = "aktif";
+    document.getElementById("formError").classList.remove("show");
+}
+function closeApprovalModal() { document.getElementById("approvalModal").classList.remove("show"); }
+function closeRejectModal() { document.getElementById("rejectModal").classList.remove("show"); }
+
+function showModalError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.add("show");
+}
+
+function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function formatDate(val) {
+    if (!val) return "-";
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return "-";
+    return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function escapeHtml(val) {
+    return String(val ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
+}
+
+function escapeJs(val) {
+    return String(val ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+
+function logout(e) {
+    e.preventDefault();
+    if (confirm("Yakin ingin keluar dari sistem?")) {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        window.location.href = "login.html";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    if (!checkAdministrator()) return;
+    loadCurrentUser();
+    const searchInput = document.getElementById("searchUser");
+    if (searchInput) searchInput.value = "";
+    fetchUsers();
+});
+</script>
+</body>
+</html>

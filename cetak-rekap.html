@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cetak Rekap Data | Sistem Data Pertanian</title>
+
+<!-- Excel + PDF -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f5f7f6;
+    color:#172033;
+}
+.page{
+    max-width:1400px;
+    margin:28px auto;
+    padding:0 22px 40px;
+}
+.header{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:22px 24px;
+    margin-bottom:16px;
+}
+.header h1{
+    margin:0 0 6px;
+    font-size:22px;
+    text-align:center;
+    color:#172033;
+    letter-spacing:.2px;
+    text-transform:uppercase;
+}
+.header p{
+    margin:0;
+    color:#6b7280;
+    font-size:13px;
+    text-align:center;
+}
+.controls{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:18px;
+    margin-bottom:16px;
+}
+
+/* Grid Filter & Input Judul */
+.title-custom-field{
+    margin-bottom:14px;
+}
+.filters{
+    display:grid;
+    grid-template-columns:1.3fr 1fr 1fr 1fr 1fr;
+    gap:12px;
+}
+.field label{
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:6px;
+    color:#374151;
+}
+.field input,.field select{
+    width:100%;
+    height:40px;
+    border:1px solid #d1d5db;
+    border-radius:7px;
+    padding:0 10px;
+    background:#fff;
+    font-size:12px;
+    outline:none;
+}
+.field input:focus, .field select:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 2px rgba(37,99,235,0.15);
+}
+
+/* Panel Pemilih Informasi Inputan */
+.column-selector-box{
+    margin-top:14px;
+    padding:14px 16px;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    background:#f8fafc;
+}
+.column-selector-title{
+    font-size:12.5px;
+    font-weight:700;
+    color:#1f2937;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #e2e8f0;
+    padding-bottom:8px;
+}
+.column-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 16px;
+}
+.col-chk{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    color:#374151;
+    cursor:pointer;
+    user-select:none;
+    background:#ffffff;
+    padding:6px 10px;
+    border-radius:6px;
+    border:1px solid #e2e8f0;
+    transition:0.15s;
+}
+.col-chk:hover{
+    border-color:#2563eb;
+    background:#eff6ff;
+}
+.col-chk input{
+    cursor:pointer;
+    accent-color:#2563eb;
+    width:15px;
+    height:15px;
+}
+
+/* Kotak Pengaturan Tanda Tangan */
+.signature-control-box{
+    margin-top:12px;
+    padding:12px 14px;
+    border:1px dashed #d1d5db;
+    border-radius:8px;
+    background:#fafafa;
+}
+.signature-toggle-label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:700;
+    color:#374151;
+    cursor:pointer;
+}
+.signature-toggle-label input{
+    width:16px;
+    height:16px;
+    cursor:pointer;
+    accent-color:#15803d;
+}
+.signature-inputs{
+    display:none;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-top:10px;
+}
+.signature-inputs.show{
+    display:grid;
+}
+.signature-inputs input{
+    height:34px;
+    font-size:11px;
+}
+
+.actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:14px;
+}
+button{
+    height:38px;
+    border:1px solid #d1d5db;
+    border-radius:7px;
+    padding:0 14px;
+    background:#fff;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:700;
+}
+button:hover{filter:brightness(.98)}
+.btn-excel{background:#ecfdf3;color:#15803d;border-color:#bbf7d0}
+.btn-pdf{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
+.btn-print{background:#f8fafc;color:#374151}
+.btn-reset{color:#6b7280}
+.summary{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:10px;
+    font-size:12px;
+    color:#6b7280;
+}
+.table-card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    overflow:hidden;
+}
+.table-wrap{overflow:auto}
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:750px;
+}
+th{
+    background:#2563eb;
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+    text-align:center;
+    padding:10px 8px;
+    border:1px solid #1d4ed8;
+    white-space:nowrap;
+}
+td{
+    font-size:11px;
+    padding:9px 8px;
+    border:1px solid #d1d5db;
+    vertical-align:middle;
+    text-align:center;
+    overflow-wrap:anywhere;
+}
+tbody tr:nth-child(even){background:#fafafa}
+.empty{
+    padding:50px 20px;
+    text-align:center;
+    color:#6b7280;
+}
+.note{
+    margin-top:12px;
+    font-size:11px;
+    color:#6b7280;
+}
+
+/* Bagian Tanda Tangan di Layar & Cetak */
+.print-signature-area{
+    display:none;
+    margin-top:30px;
+    justify-content:flex-end;
+    page-break-inside:avoid;
+}
+.print-signature-area.visible{
+    display:flex;
+}
+.signature-box{
+    width:240px;
+    text-align:center;
+    font-size:11px;
+    color:#1f2937;
+    line-height:1.4;
+}
+.signature-space{
+    height:65px;
+}
+.signature-name{
+    font-weight:700;
+    text-decoration:underline;
+}
+
+@media(max-width:900px){
+    .filters{grid-template-columns:1fr 1fr}
+    .signature-inputs{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+    .page{padding:0 10px}
+    .filters{grid-template-columns:1fr}
+    .signature-inputs{grid-template-columns:1fr}
+}
+
+/* PRINT PREVIEW */
+@media print{
+    body{
+        background:#fff;
+        -webkit-print-color-adjust:exact !important;
+        print-color-adjust:exact !important;
+    }
+    .page{max-width:none;margin:0;padding:0}
+    .header{
+        border:0;
+        padding:0 0 8px;
+        margin:0;
+        text-align:center;
+    }
+    .header h1{font-size:18px;text-align:center}
+    .header p,
+    .active-filter,
+    .controls,
+    .note,
+    .summary{display:none!important}
+    .table-card{border:0}
+    .table-wrap{overflow:visible}
+    table{min-width:0; width:100%}
+    th,td{
+        border:1px solid #8b95a1;
+        padding:6px 5px;
+        font-size:8.5px;
+        text-align:center!important;
+        vertical-align:middle!important;
+    }
+    th{
+        background:#2563eb!important;
+        color:#ffffff!important;
+        font-weight:700!important;
+        -webkit-print-color-adjust:exact!important;
+        print-color-adjust:exact!important;
+    }
+    
+    .print-signature-area.visible{
+        display:flex!important;
+        margin-top:24px;
+        justify-content:flex-end;
+    }
+    .signature-box{
+        width:220px;
+        font-size:9px;
+    }
+    .signature-space{
+        height:55px;
+    }
+
+    @page{
+        size:A4 landscape;
+        margin:10mm;
+    }
+}
+
+.active-filter{
+    text-align:center;
+    margin:4px 0 14px;
+    font-size:13px;
+    color:#374151;
+}
+.active-label{color:#6b7280}
+#activeKecamatan{color:#2563eb}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+    <div class="header">
+        <h1 id="reportTitle">REKAPITULASI DATA PERTANIAN</h1>
+        <p id="reportSubtitle">Rekap data berdasarkan kecamatan</p>
+    </div>
+
+    <div class="active-filter" id="activeFilter">
+        <span class="active-label">Filter:</span>
+        <strong id="activeKecamatan">Semua Kecamatan</strong>
+    </div>
+
+    <div class="controls">
+        <div class="field title-custom-field">
+            <label for="customTitleInput">Judul Laporan / Cetak (Opsional, kosongkan jika ingin otomatis):</label>
+            <input id="customTitleInput" type="text" placeholder="Contoh: REKAPITULASI PENERIMA ALAT DAN MESIN PERTANIAN">
+        </div>
+
+        <div class="filters">
+            <div class="field">
+                <label>Pencarian</label>
+                <input id="searchInput" type="text" placeholder="Cari nama data, lokasi, jenis...">
+            </div>
+
+            <div class="field">
+                <label>Kategori</label>
+                <select id="categorySelect">
+                    <option value="all">Semua Kategori</option>
+                    <option value="alsintan">Alsintan</option>
+                    <option value="pembiayaan">Pembiayaan</option>
+                    <option value="sumber-air">Sumber Air</option>
+                    <option value="lahan">Lahan</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label id="lblSubcategory">Subkategori</label>
+                <select id="subcategorySelect">
+                    <option value="all">Semua Subkategori</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Tahun</label>
+                <select id="yearSelect">
+                    <option value="all">Semua Tahun</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Kecamatan</label>
+                <select id="kecamatanSelect">
+                    <option value="all">Semua Kecamatan</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- FITUR PEMILIH KOLOM SESUAI FORM INPUT ASLI -->
+        <div class="column-selector-box">
+            <div class="column-selector-title">
+                <span id="colSectionTitle">Pilih Informasi Data yang Ingin Dimasukkan:</span>
+                <div>
+                    <span style="font-size:11px; color:#2563eb; cursor:pointer; margin-right:12px; font-weight:700;" onclick="setAllColCheck(true)">Centang Semua</span>
+                    <span style="font-size:11px; color:#dc2626; cursor:pointer; font-weight:700;" onclick="setAllColCheck(false)">Kosongkan</span>
+                </div>
+            </div>
+            <div class="column-badges" id="columnBadgesContainer">
+                <!-- Checkbox informasi inputan dibuat otomatis sesuai kategori yang aktif -->
+            </div>
+        </div>
+
+        <!-- Pengaturan Kolom Tanda Tangan -->
+        <div class="signature-control-box">
+            <label class="signature-toggle-label">
+                <input type="checkbox" id="toggleSignature" onchange="toggleSignatureView()">
+                <span>Tampilkan Kolom Tanda Tangan pada Dokumen (Cetak/PDF/Excel)</span>
+            </label>
+
+            <div class="signature-inputs" id="signatureInputs">
+                <div class="field">
+                    <label>Tempat &amp; Tanggal</label>
+                    <input type="text" id="sigDate" placeholder="Maros, 29 September 2026" oninput="updateSignaturePreview()">
+                </div>
+                <div class="field">
+                    <label>Jabatan</label>
+                    <input type="text" id="sigRole" value="Kepala Bidang Sarana &amp; Prasarana" placeholder="Jabatan Penandatangan" oninput="updateSignaturePreview()">
+                </div>
+                <div class="field">
+                    <label>Nama Penandatangan</label>
+                    <input type="text" id="sigName" placeholder="Nama Lengkap &amp; Gelar" oninput="updateSignaturePreview()">
+                </div>
+                <div class="field">
+                    <label>NIP / ID Petugas</label>
+                    <input type="text" id="sigNip" placeholder="NIP. 19xxxxxxxxxxxxxx" oninput="updateSignaturePreview()">
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-excel" onclick="exportExcel()">↓ Export Excel</button>
+            <button class="btn-pdf" onclick="exportPDF()">↓ Export PDF</button>
+            <button class="btn-print" onclick="window.print()">🖨 Cetak</button>
+            <button class="btn-reset" onclick="resetFilter()">Reset Filter</button>
+        </div>
+    </div>
+
+    <div class="summary">
+        <div><b>Daftar Seluruh Data</b></div>
+        <div id="counter">Menampilkan 0 data</div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table id="rekapTable">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+
+            <div class="empty" id="emptyState" style="display:none">
+                Tidak ada data yang sesuai.
+            </div>
+        </div>
+    </div>
+
+    <!-- Kolom Tanda Tangan Cetak Fisik -->
+    <div class="print-signature-area" id="printSignatureArea">
+        <div class="signature-box">
+            <div id="displaySigDate">Maros, 29 September 2026</div>
+            <div id="displaySigRole">Kepala Bidang Sarana &amp; Prasarana</div>
+            <div class="signature-space"></div>
+            <div class="signature-name" id="displaySigName">( .................................................... )</div>
+            <div id="displaySigNip">NIP. -</div>
+        </div>
+    </div>
+
+    <div class="note">
+        Data terhubung langsung dengan <b>Database MySQL</b> via API sistem.
+    </div>
+</div>
+
+<script>
+let allData = [];
+
+// PEMETAAN LENGKAP SEMUA INPUTAN ASLI PER KATEGORI SESUAI FORMULIR
+const CATEGORY_COLUMNS = {
+    all: [
+        { id: "no", title: "No", default: true },
+        { id: "nama", title: "Nama Data", default: true },
+        { id: "kategori", title: "Kategori", default: true },
+        { id: "subkategori", title: "Subkategori / Jenis Program", default: true },
+        { id: "jenis", title: "Jenis", default: true },
+        { id: "tahun", title: "Tahun", default: true },
+        { id: "lokasi", title: "Lokasi Lengkap", default: true },
+        { id: "kondisi", title: "Kondisi / Status", default: false },
+        { id: "keterangan", title: "Keterangan", default: false }
+    ],
+    // 1. INPUTAN ALSINTAN
+    alsintan: [
+        { id: "no", title: "No", default: true },
+        { id: "subkategori", title: "Subkategori", default: true },
+        { id: "nama", title: "Nama Alat", default: true },
+        { id: "jenis", title: "Jenis Alsintan", default: true },
+        { id: "merk", title: "Merk / Type", default: true },
+        { id: "jumlah", title: "Jumlah", default: true },
+        { id: "kondisi", title: "Kondisi", default: true },
+        { id: "tahun", title: "Tahun Pengadaan", default: true },
+        { id: "kecamatan", title: "Lokasi (Kecamatan)", default: true },
+        { id: "desa", title: "Desa", default: true },
+        { id: "kelompok", title: "Kelompok Tani", default: true },
+        { id: "keterangan", title: "Keterangan", default: false }
+    ],
+    // 2. INPUTAN PEMBIAYAAN
+    pembiayaan: [
+        { id: "no", title: "No", default: true },
+        { id: "subkategori", title: "Jenis Program", default: true },
+        { id: "nama", title: "Nama Program", default: true },
+        { id: "tahun", title: "Tahun", default: true },
+        { id: "kabupaten", title: "Kabupaten", default: true },
+        { id: "kecamatan", title: "Kecamatan", default: true },
+        { id: "desa", title: "Desa", default: true },
+        { id: "penerima", title: "Jumlah Penerima", default: true },
+        { id: "luas", title: "Luas Lahan (Ha)", default: true },
+        { id: "nilai", title: "Nilai Pembiayaan (Rp)", default: true },
+        { id: "keterangan", title: "Keterangan", default: false }
+    ],
+    // 3. INPUTAN SUMBER AIR
+    "sumber-air": [
+        { id: "no", title: "No", default: true },
+        { id: "subkategori", title: "Jenis Sumber Air", default: true },
+        { id: "nama", title: "Nama Infrastruktur", default: true },
+        { id: "tahun", title: "Tahun Pembangunan", default: true },
+        { id: "kabupaten", title: "Kabupaten", default: true },
+        { id: "kecamatan", title: "Kecamatan", default: true },
+        { id: "desa", title: "Desa", default: true },
+        { id: "kelompok", title: "Nama Kelompok", default: true },
+        { id: "ketua", title: "Nama Ketua Kelompok", default: true },
+        { id: "luas", title: "Luas Layanan (Ha)", default: true },
+        { id: "kondisi", title: "Kondisi", default: true },
+        { id: "dana", title: "Sumber Dana", default: true },
+        { id: "keterangan", title: "Keterangan", default: false }
+    ],
+    // 4. INPUTAN LAHAN
+    lahan: [
+        { id: "no", title: "No", default: true },
+        { id: "subkategori", title: "Jenis Data", default: true },
+        { id: "nama", title: "Nama Wilayah", default: true },
+        { id: "kabupaten", title: "Kabupaten", default: true },
+        { id: "kecamatan", title: "Kecamatan", default: true },
+        { id: "desa", title: "Desa", default: true },
+        { id: "luas", title: "Luas Lahan (Ha)", default: true },
+        { id: "tahun", title: "Tahun", default: true },
+        { id: "kondisi", title: "Status Lahan", default: true },
+        { id: "keterangan", title: "Keterangan", default: false }
+    ]
+};
+
+function esc(value){
+    return String(value ?? "").replace(/[&<>"']/g, function(m){
+        return {
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#039;"
+        }[m];
+    });
+}
+
+function getDetail(r){
+    return r && r.detail && typeof r.detail === "object" ? r.detail : {};
+}
+
+function categoryName(category){
+    return {
+        alsintan:"Alsintan",
+        pembiayaan:"Pembiayaan",
+        "sumber-air":"Sumber Air",
+        lahan:"Lahan"
+    }[category] || category || "-";
+}
+
+function getCurrentReportTitle(){
+    const custom = document.getElementById("customTitleInput")?.value.trim();
+    if(custom) return custom.toUpperCase();
+
+    const category = document.getElementById("categorySelect")?.value;
+    if(category === "alsintan") return "REKAPITULASI PENERIMA ALAT DAN MESIN PERTANIAN";
+    if(category === "pembiayaan") return "REKAPITULASI DATA PEMBIAYAAN PERTANIAN";
+    if(category === "sumber-air") return "REKAPITULASI DATA SUMBER AIR PERTANIAN";
+    if(category === "lahan") return "REKAPITULASI DATA LAHAN PERTANIAN";
+
+    return "REKAPITULASI DATA PERTANIAN";
+}
+
+function updateHeaderTitle(){
+    const titleEl = document.getElementById("reportTitle");
+    if(titleEl) titleEl.textContent = getCurrentReportTitle();
+}
+
+function getName(r){
+    const d = getDetail(r);
+    return d.nama || d.namaProgram || d.namaInfrastruktur ||
+           d.namaWilayah || d.namaData || d.namaAlat ||
+           r.nama_data || r.nama ||
+           "Data " + categoryName(r.category);
+}
+
+function getSubcategory(r){
+    const d = getDetail(r);
+    const cat = String(r.category || "").toLowerCase();
+    if(cat === "alsintan") return d.subkategori || r.subkategori || "-";
+    if(cat === "pembiayaan") return d.jenisProgram || d.jenis || r.subkategori || r.jenis || "-";
+    if(cat === "sumber-air") return d.jenis || r.subkategori || r.jenis || "-";
+    if(cat === "lahan") return d.jenis || r.subkategori || r.jenis || "-";
+    return d.subkategori || d.jenis || r.subkategori || r.jenis || "-";
+}
+
+function getType(r){
+    const d = getDetail(r);
+    return d.jenis || d.jenisProgram || d.subkategori ||
+           d.status || r.jenis || r.type || "-";
+}
+
+function getYear(r){
+    const d = getDetail(r);
+    return d.tahun || d.tahunPengadaan || d.tahunPembangunan ||
+           r.tahun || r.year || "-";
+}
+
+function getLocation(r){
+    const d = getDetail(r);
+    const parts = [
+        d.desa, d.kecamatan, d.kabupaten,
+        r.desa, r.kecamatan, r.kabupaten
+    ].filter(Boolean);
+
+    return parts.length ? [...new Set(parts)].join(", ") : "-";
+}
+
+function normalizeYear(value){
+    if(value === null || value === undefined || value === "") return "";
+    return String(value).trim();
+}
+
+// Menarik nilai spesifik setiap inputan formulir
+function getCellValue(colId, r, index){
+    const d = getDetail(r);
+    switch(colId){
+        case "no": return index + 1;
+        case "nama": return getName(r);
+        case "kategori": return categoryName(r.category);
+        case "subkategori": return getSubcategory(r);
+        case "jenis": return d.jenis || r.jenis || "-";
+        case "tahun": return getYear(r);
+        case "lokasi": return getLocation(r);
+        case "kabupaten": return d.kabupaten || r.kabupaten || "-";
+        case "kecamatan": return d.kecamatan || r.kecamatan || d.lokasi || "-";
+        case "desa": return d.desa || r.desa || "-";
+        case "merk": return d.merk || "-";
+        case "jumlah": return d.jumlah ? `${d.jumlah} Unit` : "-";
+        case "kondisi": return d.kondisi || d.status || r.kondisi || r.status || "-";
+        case "kelompok": return d.kelompokTani || d.namaKelompok || "-";
+        case "penerima": return d.jumlahPenerima ? `${d.jumlahPenerima} Petani` : "-";
+        case "luas": return (d.luasLahan || d.luasLayanan || r.luas_lahan) ? `${d.luasLahan || d.luasLayanan || r.luas_lahan} Ha` : "-";
+        case "nilai": return d.nilaiPembiayaan ? `Rp ${Number(d.nilaiPembiayaan).toLocaleString('id-ID')}` : "-";
+        case "ketua": return d.namaKetua || "-";
+        case "dana": return d.sumberDana || "-";
+        case "keterangan": return r.keterangan || d.keterangan || "-";
+        default: return "-";
+    }
+}
+
+// Menyesuaikan label dan opsi Subkategori secara otomatis sesuai form input masing-masing kategori
+function populateSubcategories(keepValue = "all"){
+    const cat = document.getElementById("categorySelect").value;
+    const select = document.getElementById("subcategorySelect");
+    const label = document.getElementById("lblSubcategory");
+    if(!select) return;
+
+    let defaultOptions = [];
+    let labelTitle = "Subkategori";
+
+    if(cat === "alsintan"){
+        labelTitle = "Subkategori Alat";
+        defaultOptions = ["Pra Panen", "Pasca Panen"];
+    } else if(cat === "pembiayaan"){
+        labelTitle = "Jenis Program";
+        defaultOptions = ["AUTP", "Pembiayaan Pertanian", "Program Lainnya"];
+    } else if(cat === "sumber-air"){
+        labelTitle = "Jenis Sumber Air";
+        defaultOptions = ["Irigasi Tersier", "IPOM", "IRPIT", "Embung", "Dam Parit", "Long Storage", "Sumur Bor", "Lainnya"];
+    } else if(cat === "lahan"){
+        labelTitle = "Jenis Data Lahan";
+        defaultOptions = ["LBS", "LP2B"];
+    }
+
+    if(label) label.textContent = labelTitle;
+
+    const dataOptions = allData
+        .filter(r => cat === "all" || String(r.category || "").toLowerCase() === cat.toLowerCase())
+        .map(getSubcategory)
+        .map(v => String(v || "").trim())
+        .filter(v => v && v !== "-");
+
+    const mergedOptions = [...new Set([...defaultOptions, ...dataOptions])].filter(Boolean);
+
+    select.innerHTML =
+        `<option value="all">Semua ${labelTitle}</option>` +
+        mergedOptions.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+
+    const exists = [...select.options].some(o => o.value.toLowerCase() === String(keepValue || "").toLowerCase());
+    select.value = exists ? keepValue : "all";
+}
+
+// Menampilkan Kotak Centang Inputan Sesuai Form Kategori yang Terpilih
+function renderColumnBadges(){
+    const cat = document.getElementById("categorySelect").value;
+    const cols = CATEGORY_COLUMNS[cat] || CATEGORY_COLUMNS.all;
+    const container = document.getElementById("columnBadgesContainer");
+    const sectionTitle = document.getElementById("colSectionTitle");
+
+    sectionTitle.textContent = `Pilih Informasi Inputan (${categoryName(cat)}) yang Ingin Dimasukkan:`;
+
+    container.innerHTML = cols.map(c => `
+        <label class="col-chk">
+            <input type="checkbox" id="col_${c.id}" ${c.default ? "checked" : ""} onchange="render()">
+            <span>${esc(c.title)}</span>
+        </label>
+    `).join("");
+}
+
+function setAllColCheck(check){
+    document.querySelectorAll('#columnBadgesContainer input[type="checkbox"]').forEach(c => c.checked = check);
+    render();
+}
+
+function getActiveColumns(){
+    const cat = document.getElementById("categorySelect").value;
+    const cols = CATEGORY_COLUMNS[cat] || CATEGORY_COLUMNS.all;
+    return cols.filter(c => {
+        const el = document.getElementById(`col_${c.id}`);
+        return el ? el.checked : c.default;
+    });
+}
+
+function populateOptions(){
+    const yearSelect = document.getElementById("yearSelect");
+    const kecSelect = document.getElementById("kecamatanSelect");
+
+    const years = [...new Set(
+        allData
+        .map(getYear)
+        .map(normalizeYear)
+        .filter(v => v && v !== "-")
+    )].sort((a,b) => {
+        const na = Number(a), nb = Number(b);
+        if(!Number.isNaN(na) && !Number.isNaN(nb)) return nb - na;
+        return b.localeCompare(a);
+    });
+
+    const kecamatan = [...new Set(
+        allData
+        .map(r => {
+            const d = getDetail(r);
+            return d.kecamatan || r.kecamatan || d.lokasi || "";
+        })
+        .map(v => String(v || "").trim())
+        .filter(Boolean)
+    )].sort((a,b) => a.localeCompare(b,"id"));
+
+    yearSelect.innerHTML =
+        '<option value="all">Semua Tahun</option>' +
+        years.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join("");
+
+    kecSelect.innerHTML =
+        '<option value="all">Semua Kecamatan</option>' +
+        kecamatan.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+}
+
+function applyIncomingFilters(){
+    const params = new URLSearchParams(window.location.search);
+    const search = params.get("search");
+    const category = params.get("category");
+    const subcategory = params.get("subcategory");
+    const year = params.get("year");
+    const kecamatan = params.get("kecamatan");
+    const title = params.get("title");
+
+    if(title !== null) document.getElementById("customTitleInput").value = title;
+    if(search !== null) document.getElementById("searchInput").value = search;
+    if(category !== null) document.getElementById("categorySelect").value = category;
+    
+    renderColumnBadges();
+    populateSubcategories(subcategory || "all");
+    if(year !== null) document.getElementById("yearSelect").value = year;
+
+    if(kecamatan !== null && kecamatan !== ""){
+        const select = document.getElementById("kecamatanSelect");
+        const exists = [...select.options].some(o => o.value.toLowerCase() === kecamatan.toLowerCase());
+        if(exists) select.value = kecamatan;
+        else select.value = "all";
+    }
+
+    updateActiveFilter();
+    updateHeaderTitle();
+}
+
+function updateActiveFilter(){
+    const kec = document.getElementById("kecamatanSelect").value;
+    const category = document.getElementById("categorySelect").value;
+    const subcategory = document.getElementById("subcategorySelect").value;
+    const year = document.getElementById("yearSelect").value;
+
+    const active = [];
+    if(kec !== "all") active.push("Kecamatan " + kec);
+    if(category !== "all") active.push(categoryName(category));
+    if(subcategory !== "all") active.push("Sub: " + subcategory);
+    if(year !== "all") active.push("Tahun " + year);
+
+    document.getElementById("activeKecamatan").textContent =
+        active.length ? active.join(" • ") : "Semua Kecamatan";
+
+    document.getElementById("reportSubtitle").textContent =
+        active.length
+        ? "Data yang ditampilkan sesuai filter yang dipilih"
+        : "Seluruh data pertanian";
+}
+
+function getFilteredData(){
+    const q = document.getElementById("searchInput").value.toLowerCase().trim();
+    const category = document.getElementById("categorySelect").value;
+    const subcategory = document.getElementById("subcategorySelect").value;
+    const year = document.getElementById("yearSelect").value;
+    const kec = document.getElementById("kecamatanSelect").value;
+
+    let data = allData.filter(function(r){
+        const text = JSON.stringify(r).toLowerCase();
+
+        if(category !== "all" &&
+           String(r.category || "").toLowerCase() !== category.toLowerCase()){
+            return false;
+        }
+
+        if(subcategory !== "all" &&
+           String(getSubcategory(r)).trim().toLowerCase() !==
+           String(subcategory).trim().toLowerCase()){
+            return false;
+        }
+
+        if(year !== "all" &&
+           normalizeYear(getYear(r)) !== normalizeYear(year)){
+            return false;
+        }
+
+        if(kec !== "all"){
+            const d = getDetail(r);
+            const k = String(d.kecamatan || r.kecamatan || d.lokasi || "").trim().toLowerCase();
+            if(k !== String(kec).trim().toLowerCase()){
+                return false;
+            }
+        }
+
+        if(q && !text.includes(q)) return false;
+
+        return true;
+    });
+
+    data.sort(function(a,b){
+        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+    });
+
+    return data;
+}
+
+function render(){
+    const data = getFilteredData();
+    const thead = document.getElementById("tableHead");
+    const tbody = document.getElementById("tableBody");
+    const empty = document.getElementById("emptyState");
+    const counter = document.getElementById("counter");
+
+    const columns = getActiveColumns();
+
+    counter.textContent = "Menampilkan " + data.length + " data";
+    thead.innerHTML = `<tr>${columns.map(c => `<th>${esc(c.title)}</th>`).join("")}</tr>`;
+
+    if(!data.length){
+        tbody.innerHTML = "";
+        empty.style.display = "block";
+        return;
+    }
+
+    empty.style.display = "none";
+
+    tbody.innerHTML = data.map(function(r, index){
+        const tds = columns.map(c => {
+            const val = getCellValue(c.id, r, index);
+            if(c.id === "nama") return `<td><b>${esc(val)}</b></td>`;
+            return `<td>${esc(val)}</td>`;
+        }).join("");
+        return `<tr>${tds}</tr>`;
+    }).join("");
+}
+
+function toggleSignatureView(){
+    const checked = document.getElementById("toggleSignature").checked;
+    const inputArea = document.getElementById("signatureInputs");
+    const printArea = document.getElementById("printSignatureArea");
+
+    if(checked){
+        inputArea.classList.add("show");
+        printArea.classList.add("visible");
+        updateSignaturePreview();
+    }else{
+        inputArea.classList.remove("show");
+        printArea.classList.remove("visible");
+    }
+}
+
+function updateSignaturePreview(){
+    const dateVal = document.getElementById("sigDate").value.trim() || getDefaultSignatureDate();
+    const roleVal = document.getElementById("sigRole").value.trim() || "Kepala Bidang Sarana & Prasarana";
+    const nameVal = document.getElementById("sigName").value.trim() || "( .................................................... )";
+    const nipVal  = document.getElementById("sigNip").value.trim() || "NIP. -";
+
+    document.getElementById("displaySigDate").textContent = dateVal;
+    document.getElementById("displaySigRole").textContent = roleVal;
+    document.getElementById("displaySigName").textContent = nameVal;
+    document.getElementById("displaySigNip").textContent  = nipVal;
+}
+
+function getDefaultSignatureDate(){
+    const now = new Date();
+    const options = { day: 'numeric', month: 'long', year: 'numeric' };
+    return "Maros, " + now.toLocaleDateString('id-ID', options);
+}
+
+function getFilterTitle(){
+    const category = document.getElementById("categorySelect").value;
+    const subcategory = document.getElementById("subcategorySelect").value;
+    const year = document.getElementById("yearSelect").value;
+    const kec = document.getElementById("kecamatanSelect").value;
+    const search = document.getElementById("searchInput").value.trim();
+
+    const parts = [];
+    if(category !== "all") parts.push(categoryName(category));
+    if(subcategory !== "all") parts.push("Sub: " + subcategory);
+    if(year !== "all") parts.push("Tahun " + year);
+    if(kec !== "all") parts.push("Kecamatan " + kec);
+    if(search) parts.push('Pencarian "' + search + '"');
+
+    return parts.length ? parts.join("  •  ") : "Semua Data";
+}
+
+function exportExcel(){
+    const columns = getActiveColumns();
+    const data = getFilteredData();
+
+    if(!data.length){
+        alert("Tidak ada data untuk diekspor.");
+        return;
+    }
+
+    if(typeof XLSX === "undefined"){
+        alert("Library Excel belum termuat.");
+        return;
+    }
+
+    const currentTitle = getCurrentReportTitle();
+    const headers = columns.map(c => c.title);
+
+    const rows = data.map((r, index) => {
+        return columns.map(c => getCellValue(c.id, r, index));
+    });
+
+    let aoa = [
+        [currentTitle],
+        [getFilterTitle()],
+        [],
+        headers
+    ].concat(rows);
+
+    const isSigActive = document.getElementById("toggleSignature").checked;
+    if(isSigActive){
+        const dateVal = document.getElementById("sigDate").value.trim() || getDefaultSignatureDate();
+        const roleVal = document.getElementById("sigRole").value.trim() || "Kepala Bidang Sarana & Prasarana";
+        const nameVal = document.getElementById("sigName").value.trim() || "( ................................................ )";
+        const nipVal  = document.getElementById("sigNip").value.trim() || "NIP. -";
+
+        const lastColIdx = Math.max(0, headers.length - 1);
+        const makeSigRow = (text) => {
+            const arr = new Array(headers.length).fill("");
+            arr[lastColIdx] = text;
+            return arr;
+        };
+
+        aoa.push([]);
+        aoa.push([]);
+        aoa.push(makeSigRow(dateVal));
+        aoa.push(makeSigRow(roleVal));
+        aoa.push([]);
+        aoa.push([]);
+        aoa.push(makeSigRow(nameVal));
+        aoa.push(makeSigRow(nipVal));
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!merges"] = [
+        {s:{r:0,c:0},e:{r:0,c:headers.length - 1}},
+        {s:{r:1,c:0},e:{r:1,c:headers.length - 1}}
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Rekap Data");
+
+    const fileName = currentTitle.replace(/[^a-zA-Z0-9_-]/g, "_") + ".xlsx";
+    XLSX.writeFile(wb, fileName);
+}
+
+function exportPDF(){
+    const columns = getActiveColumns();
+    const data = getFilteredData();
+
+    if(!data.length){
+        alert("Tidak ada data untuk diekspor.");
+        return;
+    }
+
+    if(!window.jspdf || !window.jspdf.jsPDF){
+        alert("Library PDF belum termuat.");
+        return;
+    }
+
+    const currentTitle = getCurrentReportTitle();
+    const doc = new window.jspdf.jsPDF({
+        orientation:"landscape",
+        unit:"mm",
+        format:"a4"
+    });
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(14);
+    doc.text(currentTitle, 148.5, 14, {align:"center"});
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.text(getFilterTitle(), 148.5, 20, {align:"center"});
+
+    const headers = [columns.map(c => c.title)];
+    const rows = data.map((r, index) => {
+        return columns.map(c => getCellValue(c.id, r, index));
+    });
+
+    doc.autoTable({
+        startY: 26,
+        head: headers,
+        body: rows,
+        theme: "grid",
+        styles: {
+            font: "helvetica",
+            fontSize: 7,
+            cellPadding: 2,
+            overflow: "linebreak",
+            valign: "middle"
+        },
+        headStyles: {
+            fillColor: [37, 99, 235],
+            textColor: [255, 255, 255],
+            fontStyle: "bold",
+            lineColor: [180, 190, 185],
+            lineWidth: .2
+        },
+        margin: {left: 8, right: 8, top: 26, bottom: 12}
+    });
+
+    const isSigActive = document.getElementById("toggleSignature").checked;
+    if(isSigActive){
+        let finalY = doc.lastAutoTable.finalY + 12;
+        if(finalY > 165){
+            doc.addPage();
+            finalY = 25;
+        }
+
+        const dateVal = document.getElementById("sigDate").value.trim() || getDefaultSignatureDate();
+        const roleVal = document.getElementById("sigRole").value.trim() || "Kepala Bidang Sarana & Prasarana";
+        const nameVal = document.getElementById("sigName").value.trim() || "( ................................................ )";
+        const nipVal  = document.getElementById("sigNip").value.trim() || "NIP. -";
+
+        const sigX = 245;
+        doc.setFont("helvetica","normal");
+        doc.setFontSize(8);
+        doc.text(dateVal, sigX, finalY, {align:"center"});
+        doc.text(roleVal, sigX, finalY + 5, {align:"center"});
+        
+        doc.setFont("helvetica","bold");
+        doc.text(nameVal, sigX, finalY + 22, {align:"center"});
+        
+        doc.setFont("helvetica","normal");
+        doc.text(nipVal, sigX, finalY + 26, {align:"center"});
+    }
+
+    const pages = doc.getNumberOfPages();
+    for(let i=1; i<=pages; i++){
+        doc.setPage(i);
+        doc.setFontSize(6.5);
+        doc.text(
+            "Sistem Data Pertanian  •  Halaman " + i + " dari " + pages,
+            148.5, 202,
+            {align:"center"}
+        );
+    }
+
+    const fileName = currentTitle.replace(/[^a-zA-Z0-9_-]/g, "_") + ".pdf";
+    doc.save(fileName);
+}
+
+function resetFilter(){
+    document.getElementById("customTitleInput").value = "";
+    document.getElementById("searchInput").value = "";
+    document.getElementById("categorySelect").value = "all";
+    renderColumnBadges();
+    populateSubcategories("all");
+    document.getElementById("yearSelect").value = "all";
+    document.getElementById("kecamatanSelect").value = "all";
+    updateHeaderTitle();
+    render();
+}
+
+function muatDataRekap(){
+    fetch('get_data.php')
+        .then(res => res.json())
+        .then(data => {
+            allData = Array.isArray(data) ? data : [];
+            populateOptions();
+            applyIncomingFilters();
+            render();
+            updateActiveFilter();
+
+            const mode = new URLSearchParams(window.location.search).get("mode") || "";
+            if(mode === "excel") setTimeout(exportExcel, 200);
+            else if(mode === "pdf") setTimeout(exportPDF, 200);
+            else if(mode === "print") setTimeout(() => window.print(), 300);
+        })
+        .catch(err => {
+            console.error("Gagal mengambil data dari database:", err);
+            const empty = document.getElementById("emptyState");
+            if(empty){
+                empty.textContent = "Gagal memuat data dari database MySQL.";
+                empty.style.display = "block";
+            }
+        });
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+    const defaultDate = getDefaultSignatureDate();
+    const dateInput = document.getElementById("sigDate");
+    if(dateInput) dateInput.value = defaultDate;
+    updateSignaturePreview();
+
+    muatDataRekap();
+});
+
+document.getElementById("customTitleInput").addEventListener("input", updateHeaderTitle);
+document.getElementById("searchInput").addEventListener("input", function(){ render(); updateActiveFilter(); });
+
+// Ketika kategori berganti, kotak centang inputan langsung disesuaikan
+document.getElementById("categorySelect").addEventListener("change", function(){
+    renderColumnBadges();
+    populateSubcategories("all");
+    render();
+    updateActiveFilter();
+    updateHeaderTitle();
+});
+
+document.getElementById("subcategorySelect").addEventListener("change", function(){ render(); updateActiveFilter(); });
+document.getElementById("yearSelect").addEventListener("change", function(){ render(); updateActiveFilter(); });
+document.getElementById("kecamatanSelect").addEventListener("change", function(){ render(); updateActiveFilter(); });
+</script>
+
+</body>
+</html>
